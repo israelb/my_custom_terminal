@@ -13,13 +13,16 @@ mkdir -p "$tmp/home/.oh-my-zsh" "$tmp/cache"
 # run_loader <brew-prefix>: source the real zsh/zshrc in a fresh interactive shell and
 # print the prompt-related state on stdout.
 run_loader() {
+  # The inner script is a single-quoted literal: no escaped quotes, so the
+  # secrets self-guard (adjacent quoted literals) cannot misread it.
+  local script='source "$DOTREPO/zsh/zshrc"
+print -r -- "theme=[$ZSH_THEME]"
+print -r -- "loaded=[${P10K_LOADED-unset}]"
+print -r -- "config=[${POWERLEVEL9K_CONFIG_FILE-unset}]"
+print -r -- "instant=[${POWERLEVEL9K_INSTANT_PROMPT-unset}]"'
   env -i HOME="$tmp/home" PATH="/usr/bin:/bin" TERM=dumb XDG_CACHE_HOME="$tmp/cache" \
-    HOMEBREW_PREFIX="$1" HISTFILE="$tmp/hist" \
-    zsh -f -i -c "source '$REPO/zsh/zshrc'
-print -r -- \"theme=[\$ZSH_THEME]\"
-print -r -- \"loaded=[\${P10K_LOADED-unset}]\"
-print -r -- \"config=[\${POWERLEVEL9K_CONFIG_FILE-unset}]\"
-print -r -- \"instant=[\${POWERLEVEL9K_INSTANT_PROMPT-unset}]\"" 2>"$tmp/err"
+    HOMEBREW_PREFIX="$1" HISTFILE="$tmp/hist" DOTREPO="$REPO" \
+    zsh -f -i -c "$script" 2>"$tmp/err"
 }
 
 # A: theme installed -> p10k loads, ZSH_THEME is empty, config lives in the repo.
