@@ -12,7 +12,7 @@ for t in "$here"/*.zsh; do
   name="$(basename "$t")"
   [[ $name == _* ]] && continue
   echo "== $name"
-  if env -i HOME="$HOME" PATH="/usr/bin:/bin:/usr/sbin:/sbin" TERM="${TERM:-dumb}" \
+  if env -i HOME="$HOME" PATH="/usr/bin:/bin:/usr/sbin:/sbin" TERM="${TERM:-dumb}" STARTUP_BUDGET="${STARTUP_BUDGET:-0.6}" \
        zsh -f "$t"; then
     echo "PASS $name"
   else

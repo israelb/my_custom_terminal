@@ -1,0 +1,132 @@
+# my_custom_terminal
+
+Portable, fast zsh setup (oh-my-zsh, theme `robbyrussell`) plus iTerm2
+instructions. Clone anywhere, run one script, get the same shell.
+
+Startup: about 0.13 s on the author's machine, down from about 1.1 s for the
+original single-file `.zshrc` (see [Tests](#tests) to measure yours).
+
+## Structure
+
+```
+zsh/
+  zshenv            ~/.zshenv   every zsh: cargo env, flutter path (minimal)
+  zprofile          ~/.zprofile login shells: brew shellenv, docker bin
+  zshrc             ~/.zshrc    thin loader: sources the modules below in order
+  env.zsh           exports (EDITOR, AWS_PROFILE, ollama/graphify, ...)
+  path.zsh          PATH helpers and guarded entries
+  tools.zsh         oh-my-zsh + plugins, lazy nvm, rbenv, uv, ngrok
+  aliases.zsh       python, f5, rspec wrapper, kube aliases
+  functions.zsh     kstp/kbash/ksh/klogs/kdp/kde/kfallback
+  local.zsh.example template for secrets and machine-specific values
+iterm2/             how to move iTerm2 settings + a default profile as JSON
+backup/             masked snapshots of the ORIGINAL config (see backup/MASKED.md)
+tests/              zsh test scripts and tests/run.sh
+install.sh          idempotent installer
+```
+
+Load order in `zshrc`: `env`, `path`, `tools`, `aliases`, `functions`, then
+`local.zsh` if present (so it can override anything).
+
+## Quick start
+
+Prerequisites: zsh, git, [oh-my-zsh](https://ohmyz.sh) in `~/.oh-my-zsh` with
+the custom plugins `zsh-autosuggestions`, `zsh-syntax-highlighting` and
+`zsh-autocomplete` in `~/.oh-my-zsh/custom/plugins/`.
+
+```sh
+git clone <this repo> ~/src/my_custom_terminal
+cd ~/src/my_custom_terminal
+./install.sh --dry-run        # preview, changes nothing
+./install.sh                  # link the files, create zsh/local.zsh
+./install.sh --with-tools     # optional: brew install starship fzf zoxide eza + Nerd Font
+exec zsh
+```
+
+`install.sh` is idempotent. Existing files that are not already our symlinks
+are moved to `~/.dotfiles-backup-<timestamp>/` first. The repo can live
+anywhere: `zshrc` resolves its own real path through the symlink.
+
+`--with-tools` only installs the packages. Nothing in the config activates
+starship, fzf, zoxide or eza yet; add their `eval`/`init` lines to
+`zsh/tools.zsh` when you want them.
+
+## How PATH works
+
+- `typeset -U path PATH` (in `zshenv` and `path.zsh`) removes duplicates for good.
+- `path_prepend_if_dir` and `path_append_if_dir` (defined in `zsh/path.zsh`) add a
+  directory only if it exists, and never twice. Missing directories are
+  silently skipped, so one file works on any machine.
+- Later `path_prepend_if_dir` arguments win: the last one ends up first.
+- Removed on purpose: `~/Downloads/flutter/bin` and `postgresql@15` (dead paths).
+
+## Adding a tool
+
+1. A new directory on PATH: add it to the list in `zsh/path.zsh`, for example
+   `path_prepend_if_dir "$HOME/.local/share/mytool/bin"`.
+2. A new integration (completion, `eval "$(tool init zsh)"`): add it to
+   `zsh/tools.zsh`, guarded with `command -v tool >/dev/null 2>&1`.
+   If it costs more than about 50 ms, make it lazy like `nvm` there.
+3. Run `bash tests/run.sh`.
+
+Notes on the speed choices:
+
+- **nvm** is lazy: the default node version's `bin` directory is on PATH
+  directly, so `node`, `npm`, `npx` and global npm binaries work at once; the
+  `nvm` function loads the real nvm on first call.
+- **rbenv** stays eager, with `--no-rehash` and a background `rbenv rehash`.
+  Lazy stubs were unnecessary at this startup time and an eager rbenv keeps
+  `ruby`, `bundle`, `rspec` and the oh-my-zsh `be` alias working exactly as before.
+
+## Secrets
+
+Nothing sensitive is committed. Put machine-specific values in `zsh/local.zsh`
+(git-ignored, created by `install.sh` from `zsh/local.zsh.example`):
+
+```sh
+export AWS_ACCOUNT_ID="..."      # used by prdkube / stgkube
+export GEMINI_API_KEY="..."
+export YODA_POSTMAN_HOST="..."
+```
+
+`prdkube` and `stgkube` fail with a clear message if `AWS_ACCOUNT_ID` is unset.
+`tests/secrets.zsh` scans the repo for known secret patterns on every run.
+The originals in `backup/` have their secret values replaced by placeholders;
+`backup/MASKED.md` lists each one.
+
+## iTerm2
+
+See `iterm2/README.md`: load preferences from a custom folder, or import
+`iterm2/profile.json` as a Dynamic Profile. `backup/iterm2.plist` is a
+snapshot of the previous settings (xml1).
+
+## Rollback
+
+```sh
+./install.sh --uninstall
+```
+
+removes our symlinks and restores the newest backup of each file from
+`~/.dotfiles-backup-*`. By hand: `rm ~/.zshrc && mv ~/.dotfiles-backup-<ts>/.zshrc ~/`.
+`backup/zshrc` is a masked copy of the original, for reference only (its secret
+values are gone).
+
+## Tests
+
+```sh
+bash tests/run.sh      # all of the below, each in a clean `env -i` shell
+shellcheck install.sh
+```
+
+| Script | Checks |
+|--------|--------|
+| `tests/syntax.zsh` | `zsh -n` on every file in `zsh/` |
+| `tests/path.zsh` | no duplicate or dead PATH entries; helper behavior |
+| `tests/aliases.zsh` | aliases and functions exist; `be` is not shadowed |
+| `tests/secrets.zsh` | no secret patterns in tracked files |
+| `tests/startup.zsh` | median of 3 interactive startups below 0.6 s (prints baseline too) |
+| `tests/install.zsh` | installer in a throwaway HOME: dry-run, idempotency, backup, uninstall |
+| `tests/iterm2.zsh` | `iterm2/profile.json` is valid and path-free |
+| `tests/docs.zsh` | this README has the required sections and real paths |
+
+`STARTUP_BUDGET=0.9 bash tests/run.sh` loosens the startup budget on a slow machine.
