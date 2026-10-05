@@ -30,7 +30,7 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
 - [x] T1 Backup: `backup/` with masked copies of `.zshrc`, `.zprofile`, `.zshenv`, iTerm2
       plist export (`plutil -convert xml1`), and `backup/MASKED.md` listing what was masked.
       Route: delegated writer. Checks: diff masked vs original shows only masked lines.
-- [ ] T2 Modular zsh: `zsh/{env,path,aliases,functions,tools,completion}.zsh`, thin
+- [x] T2 Modular zsh: `zsh/{env,path,aliases,functions,tools,completion}.zsh`, thin
       `zshenv`/`zprofile`/`zshrc` loaders, `zsh/local.zsh.example` (gitignored `local.zsh` for
       secrets). PATH built via `typeset -U path`, existence-guarded entries, dead paths removed,
       nvm/rbenv lazy-loaded. Route: delegated writer. Checks: tests RED→GREEN.
@@ -53,8 +53,15 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
 (fill per task: commit sha, test output)
 
 ### T1
+- Commit: c8b7896 `chore(backup): add masked snapshots of zsh and iTerm2 config`
 - Route: delegated writer. Check: `diff ~/.zshrc backup/zshrc` shows only lines 122-123, 172, 175-177, 198 (masked values). iTerm2 plist scanned: no emails/ids/keys.
 - Strict TDD note: T1 is data capture; its check is the masked diff, and the automated secrets test is added in T3 (and run against T1 files then).
+
+### T2
+- Tests were written first (see T3 commit) and run RED: `bash tests/run.sh` -> `RESULT: 5 test script(s) failed` (aliases/path/startup: `required file missing: zsh/...`; syntax: 10 FAIL lines; secrets: `local.zsh.example defines placeholders`).
+- GREEN after implementation: `RESULT: all tests passed`; startup median 0.129 s vs baseline 1.130 s.
+- Decisions: nvm lazy via `nvm` stub plus default node bin put on PATH directly (node/npm/npx/global npm bins need no stubs); rbenv kept eager with `--no-rehash` and a background `rbenv rehash` (a lazy rbenv was unnecessary: startup is far below budget, and eager preserves `rspec`/`be`/`bundle`). `be` is the omz bundler alias and is not redefined. Kube aliases read `${AWS_ACCOUNT_ID:?...}` at call time. Secret slots in `local.zsh.example` are commented placeholders so install.sh-created `local.zsh` never exports junk values.
+- Route: delegated writer (this worker). Task spec listed `completion.zsh`; no completion code exists beyond tools (ngrok guard lives in tools.zsh), so no empty module was created.
 
 ## Next step
 T1–T5 delegated to one writer.

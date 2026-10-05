@@ -1,0 +1,13 @@
+# ~/.zprofile -> symlink to this file. Read by login shells only, before zshrc.
+
+# Homebrew (Apple Silicon first, then Intel).
+for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+  if [[ -x $_brew ]]; then
+    eval "$("$_brew" shellenv)"
+    break
+  fi
+done
+unset _brew
+
+# Docker Desktop CLI.
+[[ -d $HOME/.docker/bin ]] && path+=("$HOME/.docker/bin")

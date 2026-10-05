@@ -1,0 +1,13 @@
+# Copy to zsh/local.zsh (install.sh does this for you). local.zsh is git-ignored.
+# Uncomment and fill in only what this machine needs. NEVER commit real values.
+
+# AWS account id used by the prdkube / stgkube aliases.
+# export AWS_ACCOUNT_ID="<AWS_ACCOUNT_ID>"
+
+# graphify + gemini (cloud backend). With a key set, graphify prefers Gemini;
+# force local with: graphify extract <dir> --backend ollama
+# export GEMINI_API_KEY="<GEMINI_API_KEY>"
+# export GRAPHIFY_GEMINI_MODEL="gemini-3-flash-preview"
+
+# Postman mock server host for yoda.
+# export YODA_POSTMAN_HOST="<YODA_POSTMAN_HOST>"

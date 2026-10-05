@@ -1,0 +1,10 @@
+# ~/.zshenv -> symlink to this file. Read by EVERY zsh (scripts included), so
+# keep it minimal and fast: no output, no external commands.
+
+typeset -U path PATH
+
+# Rust toolchain (rustup).
+[[ -r $HOME/.cargo/env ]] && . "$HOME/.cargo/env"
+
+# Flutter SDK.
+[[ -d $HOME/flutter/bin ]] && path=("$HOME/flutter/bin" $path)

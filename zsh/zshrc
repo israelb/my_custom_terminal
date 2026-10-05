@@ -1,0 +1,16 @@
+# ~/.zshrc -> symlink to this file. Thin loader: all real configuration lives in
+# the sibling *.zsh modules, sourced in a fixed order.
+#
+# The repo location is resolved through the symlink, so the clone can live
+# anywhere.
+DOTFILES_ZSH="${${(%):-%x}:A:h}"
+export DOTFILES_ZSH
+
+for _module in env path tools aliases functions; do
+  [[ -r $DOTFILES_ZSH/$_module.zsh ]] && source "$DOTFILES_ZSH/$_module.zsh"
+done
+unset _module
+
+# Machine-specific values and secrets (git-ignored). Loaded last so it can
+# override anything above.
+[[ -r $DOTFILES_ZSH/local.zsh ]] && source "$DOTFILES_ZSH/local.zsh"
