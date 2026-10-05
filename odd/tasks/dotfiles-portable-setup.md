@@ -51,7 +51,7 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
       - R3-001 startup timed on a non-login shell; brew shellenv not exercised.
       - R3-002 tests depend on host state (omz, nvm, python3 path).
       - R3-004 `--uninstall --dry-run` misreports.
-      - R3-008 nvm stub ignores the `$NVM_DIR/nvm.sh` layout.
+      - [x] R3-008 nvm stub ignores the `$NVM_DIR/nvm.sh` layout. Done in 401f9f7 (also resolves R2-005, repeated Homebrew prefix).
       - Suggestions: R4-002, R4-003, R2-004..R2-009, R3-003, R3-005..R3-007.
 
 ## Acceptance criteria
