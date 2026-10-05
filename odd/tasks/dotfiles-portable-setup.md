@@ -97,3 +97,11 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
 
 ## Next step
 All tasks T1-T5 done and committed on `main`. Remaining user decisions: run `./install.sh` against the real HOME (not done here), create `zsh/local.zsh` with real values (AWS_ACCOUNT_ID etc.), and decide whether to enable starship/fzf/zoxide/eza in tools.zsh.
+
+## Native review (RDD) evidence
+- Assessment on base `c8b7896`, committed-only: tier **high** (install.sh exec mode / process / shell). `review_due=true`.
+- Lineage `review-5557b1cc88713e59`, 4 lenses (risk, resilience, readability, reliability), consent **granted** by user.
+- Outcome: `correction_required` on R1-001 (CRITICAL, deterministic, introduced) → one bounded correction, forecast 140 / budget 200, actual 39 changed lines, commit `35126fd`.
+- Targeted validation: **approved**. Acknowledged (`gentle-ai.review-acknowledged/v1`, action `acknowledged`). Reviewed boundary advanced to `35126fd`.
+- Remaining findings are advisory/informational and tracked in T6.
+- Open: earlier commits `6a099b8..69f8e47` still contain the literal values in history (local-only repo, no remote). History rewrite is a user decision.
