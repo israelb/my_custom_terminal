@@ -105,3 +105,10 @@ All tasks T1-T5 done and committed on `main`. Remaining user decisions: run `./i
 - Targeted validation: **approved**. Acknowledged (`gentle-ai.review-acknowledged/v1`, action `acknowledged`). Reviewed boundary advanced to `35126fd`.
 - Remaining findings are advisory/informational and tracked in T6.
 - History rewritten with user authorization: `tests/secrets.zsh` replaced by the fixed blob in every commit that held the literals (`git rebase --root --exec`), reflog expired, `git gc --prune=now`; 0 unreachable objects. Verified: no adjacent-literal or standalone 12-digit pattern in any file of any commit. Pre-rewrite bundle kept outside the repo in the session scratchpad only.
+
+## Native review (RDD) evidence — nvm layout notice (`401f9f7`)
+- Assessment base `1318133`, committed-only: tier **high** (shell scripting in tests/nvm.zsh), 84 lines. Consent **granted**.
+- Lineage `review-832f56a484b36ebc`, 4 lenses, **approved without correction**, acknowledged (`gentle-ai.review-acknowledged/v1`). Reviewed boundary advanced to `9f74fbb`.
+- Advisory (informational, non-blocking; claims not retained after acknowledgement — re-inspect the locations when picking them up), add to T6:
+  - WARNING R2-001 `zsh/tools.zsh:59-61`; WARNING R3-001 `zsh/tools.zsh:54`
+  - SUGGESTION R1-001 `zsh/tools.zsh:51-53`; R2-002 `zsh/tools.zsh:51`; R2-003 `README.md:101-102`; R2-004 `odd/tasks/dotfiles-portable-setup.md:54`; R3-002 `zsh/tools.zsh:51`; R3-003 `zsh/tools.zsh:60`; R4-001 `zsh/tools.zsh:47-56`
