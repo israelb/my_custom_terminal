@@ -1,0 +1,76 @@
+# install.sh against a throwaway HOME. Never touches the real home directory.
+source "${0:A:h}/_lib.zsh"
+
+require_files "$REPO/install.sh"
+
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-install.XXXXXX") || exit 1
+tmp=${tmp:A}
+trap 'rm -rf "$tmp"' EXIT
+
+# Hermetic copy of the repo so local.zsh creation does not touch the real checkout.
+mkdir -p "$tmp/repo"
+cp "$REPO/install.sh" "$tmp/repo/"
+cp -R "$REPO/zsh" "$tmp/repo/zsh"
+rm -f "$tmp/repo/zsh/local.zsh"
+
+home="$tmp/home"
+mkdir -p "$home"
+run_install() { env -i HOME="$home" PATH="/usr/bin:/bin:/usr/sbin:/sbin" bash "$tmp/repo/install.sh" "$@"; }
+
+# Pre-existing regular files must be backed up, not destroyed.
+print -r -- "old zshrc" > "$home/.zshrc"
+print -r -- "old zprofile" > "$home/.zprofile"
+
+# --- dry run changes nothing ---
+out=$(run_install --dry-run 2>&1); rc=$?
+(( rc == 0 )) && pass "dry-run exits 0" || fail "dry-run exits 0" "rc=$rc $out"
+[[ ! -L $home/.zshrc && $(<"$home/.zshrc") == "old zshrc" ]] && pass "dry-run leaves ~/.zshrc untouched" || fail "dry-run leaves ~/.zshrc untouched"
+[[ ! -e $tmp/repo/zsh/local.zsh ]] && pass "dry-run does not create local.zsh" || fail "dry-run does not create local.zsh"
+[[ -z $(print -l $home/.dotfiles-backup-*(N)) ]] && pass "dry-run creates no backup dir" || fail "dry-run creates no backup dir"
+[[ $out == *"would"* ]] && pass "dry-run describes planned actions" || fail "dry-run describes planned actions" "$out"
+
+# --- real run ---
+out=$(run_install 2>&1); rc=$?
+(( rc == 0 )) && pass "install exits 0" || fail "install exits 0" "rc=$rc $out"
+for pair in zshenv:.zshenv zprofile:.zprofile zshrc:.zshrc; do
+  src=${pair%%:*}; dst=${pair##*:}
+  if [[ -L $home/$dst && $(readlink "$home/$dst") == "$tmp/repo/zsh/$src" ]]; then
+    pass "~/$dst -> repo zsh/$src"
+  else
+    fail "~/$dst -> repo zsh/$src" "$(ls -ld "$home/$dst" 2>&1)"
+  fi
+done
+backups=(${(f)"$(print -l $home/.dotfiles-backup-*(N/))"})
+(( ${#backups} == 1 )) && pass "exactly one backup dir" || fail "exactly one backup dir" "${#backups}"
+[[ $(<"${backups[1]}/.zshrc") == "old zshrc" && $(<"${backups[1]}/.zprofile") == "old zprofile" ]] \
+  && pass "old files preserved in backup" || fail "old files preserved in backup"
+[[ -f $tmp/repo/zsh/local.zsh ]] && pass "local.zsh created from example" || fail "local.zsh created from example"
+
+# --- idempotent second run ---
+print -r -- "my secret override" >> "$tmp/repo/zsh/local.zsh"
+out=$(run_install 2>&1); rc=$?
+(( rc == 0 )) && pass "second run exits 0" || fail "second run exits 0" "rc=$rc $out"
+backups2=(${(f)"$(print -l $home/.dotfiles-backup-*(N/))"})
+(( ${#backups2} == 1 )) && pass "second run creates no new backup" || fail "second run creates no new backup" "${#backups2}"
+grep -q "my secret override" "$tmp/repo/zsh/local.zsh" && pass "existing local.zsh is never overwritten" || fail "existing local.zsh is never overwritten"
+[[ -L $home/.zshrc ]] && pass "symlinks still in place" || fail "symlinks still in place"
+
+# --- --with-tools in dry-run lists the packages and installs nothing ---
+out=$(run_install --dry-run --with-tools 2>&1); rc=$?
+(( rc == 0 )) && pass "--with-tools --dry-run exits 0" || fail "--with-tools --dry-run exits 0" "rc=$rc"
+miss=()
+for pkg in starship fzf zoxide eza font-jetbrains-mono-nerd-font; do [[ $out == *$pkg* ]] || miss+=($pkg); done
+(( ${#miss} == 0 )) && pass "--with-tools lists all packages" || fail "--with-tools lists all packages" "missing: ${miss[*]}"
+
+# --- unknown flag is rejected ---
+run_install --bogus >/dev/null 2>&1 && fail "unknown flag rejected" || pass "unknown flag rejected"
+
+# --- uninstall restores the originals ---
+out=$(run_install --uninstall 2>&1); rc=$?
+(( rc == 0 )) && pass "uninstall exits 0" || fail "uninstall exits 0" "rc=$rc $out"
+[[ ! -L $home/.zshrc && $(<"$home/.zshrc") == "old zshrc" ]] && pass "uninstall restores ~/.zshrc" || fail "uninstall restores ~/.zshrc"
+[[ ! -L $home/.zprofile && $(<"$home/.zprofile") == "old zprofile" ]] && pass "uninstall restores ~/.zprofile" || fail "uninstall restores ~/.zprofile"
+[[ ! -e $home/.zshenv && ! -L $home/.zshenv ]] && pass "uninstall removes ~/.zshenv link (nothing to restore)" || fail "uninstall removes ~/.zshenv link"
+run_install --uninstall >/dev/null 2>&1 && pass "uninstall is idempotent" || fail "uninstall is idempotent"
+
+finish

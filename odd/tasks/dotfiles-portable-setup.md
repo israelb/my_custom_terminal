@@ -37,7 +37,7 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
 - [x] T3 Tests: `tests/run.sh` running zsh scripts: syntax (`zsh -n`), no PATH duplicates,
       no dead PATH entries, aliases/functions defined, startup time budget, no secret patterns
       in tracked files; `shellcheck install.sh`. Route: delegated writer (same worker as T2).
-- [ ] T4 Installer + iTerm2: `install.sh` (idempotent symlinks with timestamped backup,
+- [x] T4 Installer + iTerm2: `install.sh` (idempotent symlinks with timestamped backup,
       `--with-tools` optional brew installs: starship, fzf, zoxide, eza, nerd font),
       `iterm2/` profile JSON + load instructions. Route: delegated writer.
 - [ ] T5 Docs: `README.md` (structure, install, adding a PATH entry, secrets via local.zsh,
@@ -65,11 +65,18 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
 - Route: delegated writer (this worker). Task spec listed `completion.zsh`; no completion code exists beyond tools (ngrok guard lives in tools.zsh), so no empty module was created.
 
 ### T3
+- Commit: 6a099b8 `test: add zsh test suite for syntax, PATH, aliases, secrets and startup time`
 - Tests: tests/{run.sh,_lib.zsh,syntax,path,aliases,secrets,startup}.zsh. Written before T2 implementation and run RED (see T2); GREEN: `bash tests/run.sh` -> `RESULT: all tests passed`.
 - Mutation check: an untracked file containing the AWS id makes secrets.zsh fail (`FAIL secret patterns found`, `FAIL 12-digit ids found`).
 - Test files hold the secret patterns in split-string form so `git grep` for them returns nothing.
 - Startup budget: 0.6 s (met; median 0.129 s). Baseline median 1.130 s.
 - shellcheck of install.sh is wired into run.sh and activates once install.sh exists (T4).
+
+### T4
+- RED first: tests/install.zsh and tests/iterm2.zsh -> `FAIL  required file missing: install.sh` / `iterm2/README.md`. A first GREEN attempt failed 3 assertions (symlink target compared as /tmp vs /private/tmp) - a test bug, fixed with `${tmp:A}`.
+- GREEN: `bash tests/run.sh` -> `RESULT: all tests passed`; `shellcheck install.sh tests/run.sh` clean.
+- Isolated install in a scratch fake HOME: dry-run changed nothing; real run created 3 symlinks + one backup dir holding the old .zshrc; second run printed `ok: ... already linked`, rc=0, still one backup dir.
+- iTerm2: `plutil -convert json` is unreliable on this plist class of data, so profile.json was extracted with Python plistlib from the xml1 snapshot (80 keys, nothing dropped); Working Directory/Custom Directory/Guid/Name replaced. Dynamic Profile format; manual export documented too.
 
 ## Next step
 T1–T5 delegated to one writer.
