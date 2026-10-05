@@ -3,7 +3,7 @@
 #
 #   ./install.sh                 link zshenv/zprofile/zshrc, create zsh/local.zsh
 #   ./install.sh --dry-run       print what would happen, change nothing
-#   ./install.sh --with-tools    also brew install starship fzf zoxide eza + Nerd Font
+#   ./install.sh --with-tools    also brew install fzf zoxide eza powerlevel10k + MesloLGS NF fonts
 #   ./install.sh --uninstall     remove the links and restore the newest backups
 #
 # Idempotent: re-running changes nothing once everything is linked.
@@ -15,8 +15,11 @@ BACKUP_GLOB_PREFIX="$HOME/.dotfiles-backup-"
 
 # source file (in zsh/) : target name (in $HOME)
 LINKS=("zshenv:.zshenv" "zprofile:.zprofile" "zshrc:.zshrc")
-BREW_FORMULAE=(starship fzf zoxide eza)
-BREW_CASKS=(font-jetbrains-mono-nerd-font)
+BREW_FORMULAE=(fzf zoxide eza powerlevel10k)
+# Fonts recommended by the Powerlevel10k README ("Manual font installation"),
+# downloaded into ~/Library/Fonts only when missing.
+FONT_BASE_URL="https://github.com/romkatv/powerlevel10k-media/raw/master"
+FONT_FILES=("MesloLGS NF Regular.ttf" "MesloLGS NF Bold.ttf" "MesloLGS NF Italic.ttf" "MesloLGS NF Bold Italic.ttf")
 
 DRY_RUN=0
 WITH_TOOLS=0
@@ -83,12 +86,28 @@ install_tools() {
       ((DRY_RUN)) || brew install "$pkg"
     fi
   done
-  for pkg in "${BREW_CASKS[@]}"; do
-    if ! ((DRY_RUN)) && brew list --cask "$pkg" >/dev/null 2>&1; then
-      log "ok: $pkg already installed"
-    else
-      act "brew install --cask $pkg"
-      ((DRY_RUN)) || brew install --cask "$pkg"
+  install_fonts
+}
+
+install_fonts() {
+  local font dir="$HOME/Library/Fonts" url tmp_file
+  for font in "${FONT_FILES[@]}"; do
+    if [[ -e $dir/$font ]]; then
+      log "ok: font $font already installed"
+      continue
+    fi
+    url="$FONT_BASE_URL/${font// /%20}"
+    act "download $url -> $dir/$font"
+    if ! ((DRY_RUN)); then
+      mkdir -p "$dir"
+      tmp_file="$(mktemp "$dir/.font-download.XXXXXX")"
+      if curl -fsSL -o "$tmp_file" "$url"; then
+        mv "$tmp_file" "$dir/$font"
+      else
+        rm -f "$tmp_file"
+        log "error: could not download $font" >&2
+        return 1
+      fi
     fi
   done
 }

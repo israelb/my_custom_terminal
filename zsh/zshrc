@@ -1,3 +1,12 @@
+# Powerlevel10k instant prompt. Must stay at the very top: anything above it may
+# not read input, and anything below it prints after the prompt is drawn.
+# `quiet` suppresses the warning when init output appears (for example the nvm
+# notice from tools.zsh). Harmless when p10k is not installed.
+typeset -g POWERLEVEL9K_INSTANT_PROMPT=quiet
+if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+fi
+
 # ~/.zshrc -> symlink to this file. Thin loader: all real configuration lives in
 # the sibling *.zsh modules, sourced in a fixed order.
 #

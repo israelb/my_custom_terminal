@@ -1,7 +1,18 @@
 # Tool integrations: oh-my-zsh, nvm (lazy), rbenv, uv, ngrok.
 
 # --- oh-my-zsh --------------------------------------------------------------
-ZSH_THEME="robbyrussell"
+# Prompt: Powerlevel10k (Homebrew formula `powerlevel10k`) when installed, else
+# the plain robbyrussell theme. oh-my-zsh gets an empty theme for p10k and the
+# theme is sourced after oh-my-zsh, as the p10k README prescribes.
+_p10k_theme="${HOMEBREW_PREFIX:-/opt/homebrew}/share/powerlevel10k/powerlevel10k.zsh-theme"
+if [[ -r $_p10k_theme ]]; then
+  ZSH_THEME=""
+else
+  ZSH_THEME="robbyrussell"
+  # oh-my-zsh treats any value other than "off" as "instant prompt active" and then
+  # runs its update check even without a tty (slow); only p10k needs the setting.
+  unset POWERLEVEL9K_INSTANT_PROMPT
+fi
 
 plugins=(
   git
@@ -12,6 +23,14 @@ plugins=(
 )
 
 [[ -r $ZSH/oh-my-zsh.sh ]] && source "$ZSH/oh-my-zsh.sh"
+
+if [[ -r $_p10k_theme ]]; then
+  # Pointing p10k at the repo file makes `p10k configure` write there.
+  typeset -g POWERLEVEL9K_CONFIG_FILE="${DOTFILES_ZSH:-${${(%):-%x}:A:h}}/p10k.zsh"
+  source "$_p10k_theme"
+  [[ -r $POWERLEVEL9K_CONFIG_FILE ]] && source "$POWERLEVEL9K_CONFIG_FILE"
+fi
+unset _p10k_theme
 
 # --- uv ---------------------------------------------------------------------
 [[ -r $HOME/.local/bin/env ]] && . "$HOME/.local/bin/env"

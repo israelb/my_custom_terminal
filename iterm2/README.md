@@ -53,5 +53,4 @@ worked here, but the iTerm2 profile schema changes between versions, so treat
 
 ## Fonts
 
-The shell prompt tools installed by `./install.sh --with-tools` expect a Nerd
-Font. Set it under Settings > Profiles > Text > Font (`JetBrainsMono Nerd Font`).
+The profile uses `MesloLGS-NF-Regular` 13 (the font Powerlevel10k expects); `./install.sh --with-tools` downloads the four MesloLGS NF faces into `~/Library/Fonts`.

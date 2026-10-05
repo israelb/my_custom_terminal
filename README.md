@@ -1,6 +1,6 @@
 # my_custom_terminal
 
-Portable, fast zsh setup (oh-my-zsh, theme `robbyrussell`) plus iTerm2
+Portable, fast zsh setup (oh-my-zsh, Powerlevel10k prompt) plus iTerm2
 instructions. Clone anywhere, run one script, get the same shell.
 
 Startup: about 0.13 s on the author's machine, down from about 1.1 s for the
@@ -15,7 +15,8 @@ zsh/
   zshrc             ~/.zshrc    thin loader: sources the modules below in order
   env.zsh           exports (EDITOR, AWS_PROFILE, ollama/graphify, ...)
   path.zsh          PATH helpers and guarded entries
-  tools.zsh         oh-my-zsh + plugins, lazy nvm, rbenv, uv, ngrok
+  tools.zsh         oh-my-zsh + plugins, p10k loading, lazy nvm, rbenv, uv, ngrok
+  p10k.zsh          Powerlevel10k prompt configuration
   aliases.zsh       python, f5, rspec wrapper, kube aliases
   functions.zsh     kstp/kbash/ksh/klogs/kdp/kde/kfallback
   local.zsh.example template for secrets and machine-specific values
@@ -39,7 +40,7 @@ git clone <this repo> ~/src/my_custom_terminal
 cd ~/src/my_custom_terminal
 ./install.sh --dry-run        # preview, changes nothing
 ./install.sh                  # link the files, create zsh/local.zsh
-./install.sh --with-tools     # optional: brew install starship fzf zoxide eza + Nerd Font
+./install.sh --with-tools     # optional: brew install fzf zoxide eza powerlevel10k + MesloLGS NF fonts
 exec zsh
 ```
 
@@ -47,9 +48,30 @@ exec zsh
 are moved to `~/.dotfiles-backup-<timestamp>/` first. The repo can live
 anywhere: `zshrc` resolves its own real path through the symlink.
 
-`--with-tools` only installs the packages. Nothing in the config activates
-starship, fzf, zoxide or eza yet; add their `eval`/`init` lines to
+`--with-tools` installs the packages and fonts. Powerlevel10k is wired up by
+the config (see [Prompt (Powerlevel10k)](#prompt-powerlevel10k)); nothing in the
+config activates fzf, zoxide or eza yet, so add their `eval`/`init` lines to
 `zsh/tools.zsh` when you want them.
+
+## Prompt (Powerlevel10k)
+
+- **Install**: `./install.sh --with-tools` runs `brew install powerlevel10k` and
+  downloads the four MesloLGS NF fonts into `~/Library/Fonts` when missing.
+- **Fallback**: `zsh/tools.zsh` loads the theme from
+  `$HOMEBREW_PREFIX/share/powerlevel10k/powerlevel10k.zsh-theme` only if that
+  file exists; otherwise oh-my-zsh keeps the `robbyrussell` theme, so a machine
+  without p10k still works.
+- **Config**: `zsh/p10k.zsh` (lean style, two lines, Nerd Font icons). Running
+  `p10k configure` writes to this repo file, because `POWERLEVEL9K_CONFIG_FILE`
+  points here. Review the diff before committing.
+- **Instant prompt**: the block at the top of `zsh/zshrc` must stay first; set
+  to `quiet` so init output such as the nvm notice does not trigger warnings.
+- **Font**: set the terminal font to `MesloLGS NF`. The iTerm2 profile in
+  `iterm2/profile.json` already does (`MesloLGS-NF-Regular` 13).
+- **Context-aware segments**: node, rbenv and pyenv versions show only in a
+  matching project (or when they differ from the global version); `kubecontext`
+  shows only while typing kubectl, helm, k9s and similar commands; `aws` only for
+  aws, terraform and pulumi.
 
 ## How PATH works
 
@@ -134,7 +156,8 @@ shellcheck install.sh
 | `tests/secrets.zsh` | no secret patterns in tracked files |
 | `tests/startup.zsh` | median of 3 interactive startups below 0.6 s (prints baseline too) |
 | `tests/install.zsh` | installer in a throwaway HOME: dry-run, idempotency, backup, uninstall |
-| `tests/iterm2.zsh` | `iterm2/profile.json` is valid and path-free |
+| `tests/iterm2.zsh` | `iterm2/profile.json` is valid, path-free, uses the MesloLGS font |
+| `tests/prompt.zsh` | p10k loads when installed, robbyrussell fallback, instant prompt first |
 | `tests/docs.zsh` | this README has the required sections and real paths |
 
 `STARTUP_BUDGET=0.9 bash tests/run.sh` loosens the startup budget on a slow machine.
