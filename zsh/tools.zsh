@@ -41,17 +41,27 @@ _nvm_node_bin="$(_nvm_default_node_bin)"
 [[ -n $_nvm_node_bin && -d $_nvm_node_bin ]] && path=("$_nvm_node_bin" ${path:#$_nvm_node_bin})
 unset _nvm_node_bin
 
-_nvm_sh="${HOMEBREW_PREFIX:-/opt/homebrew}/opt/nvm/nvm.sh"
-if [[ -s $_nvm_sh ]]; then
+# Layout: prefer Homebrew; fall back to the upstream installer's $NVM_DIR.
+# The fallback works but prints a one-line notice in interactive shells.
+_nvm_brew="${HOMEBREW_PREFIX:-/opt/homebrew}/opt/nvm"
+if [[ -s $_nvm_brew/nvm.sh ]]; then
+  _nvm_src="$_nvm_brew/nvm.sh"
+  _nvm_comp="$_nvm_brew/etc/bash_completion.d/nvm"
+elif [[ -s $NVM_DIR/nvm.sh ]]; then
+  _nvm_src="$NVM_DIR/nvm.sh"
+  _nvm_comp="$NVM_DIR/bash_completion"
+  [[ -o interactive ]] && print -u2 -r -- 'nvm: loaded from $NVM_DIR; on macOS the Homebrew install is recommended (brew install nvm) - see README "nvm"'
+fi
+if [[ -n ${_nvm_src-} ]]; then
   nvm() {
     unset -f nvm
-    source "${HOMEBREW_PREFIX:-/opt/homebrew}/opt/nvm/nvm.sh"
-    local _comp="${HOMEBREW_PREFIX:-/opt/homebrew}/opt/nvm/etc/bash_completion.d/nvm"
-    [[ -s $_comp ]] && source "$_comp"
+    source "$_nvm_src"
+    [[ -s $_nvm_comp ]] && source "$_nvm_comp"
+    unset _nvm_src _nvm_comp
     nvm "$@"
   }
 fi
-unset _nvm_sh
+unset _nvm_brew
 
 # --- rbenv ------------------------------------------------------------------
 # `--no-rehash` skips the shim rebuild (~0.1 s) on the startup path; the rehash

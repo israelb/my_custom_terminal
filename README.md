@@ -94,6 +94,14 @@ export YODA_POSTMAN_HOST="..."
 The originals in `backup/` have their secret values replaced by placeholders;
 `backup/MASKED.md` lists each one.
 
+## nvm
+
+Both layouts work: Homebrew (`$HOMEBREW_PREFIX/opt/nvm`) and the upstream
+installer (`$NVM_DIR/nvm.sh`). Homebrew is recommended on macOS (`brew install
+nvm`): `brew upgrade` keeps it current, and it is the layout the installer and
+tests assume. With the upstream layout, interactive shells print a one-line
+notice to explain this.
+
 ## iTerm2
 
 See `iterm2/README.md`: load preferences from a custom folder, or import
