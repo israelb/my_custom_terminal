@@ -104,4 +104,4 @@ All tasks T1-T5 done and committed on `main`. Remaining user decisions: run `./i
 - Outcome: `correction_required` on R1-001 (CRITICAL, deterministic, introduced) → one bounded correction, forecast 140 / budget 200, actual 39 changed lines, commit `35126fd`.
 - Targeted validation: **approved**. Acknowledged (`gentle-ai.review-acknowledged/v1`, action `acknowledged`). Reviewed boundary advanced to `35126fd`.
 - Remaining findings are advisory/informational and tracked in T6.
-- Open: earlier commits `6a099b8..69f8e47` still contain the literal values in history (local-only repo, no remote). History rewrite is a user decision.
+- History rewritten with user authorization: `tests/secrets.zsh` replaced by the fixed blob in every commit that held the literals (`git rebase --root --exec`), reflog expired, `git gc --prune=now`; 0 unreachable objects. Verified: no adjacent-literal or standalone 12-digit pattern in any file of any commit. Pre-rewrite bundle kept outside the repo in the session scratchpad only.
