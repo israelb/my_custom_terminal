@@ -34,7 +34,7 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
       `zshenv`/`zprofile`/`zshrc` loaders, `zsh/local.zsh.example` (gitignored `local.zsh` for
       secrets). PATH built via `typeset -U path`, existence-guarded entries, dead paths removed,
       nvm/rbenv lazy-loaded. Route: delegated writer. Checks: tests RED→GREEN.
-- [ ] T3 Tests: `tests/run.sh` running zsh scripts: syntax (`zsh -n`), no PATH duplicates,
+- [x] T3 Tests: `tests/run.sh` running zsh scripts: syntax (`zsh -n`), no PATH duplicates,
       no dead PATH entries, aliases/functions defined, startup time budget, no secret patterns
       in tracked files; `shellcheck install.sh`. Route: delegated writer (same worker as T2).
 - [ ] T4 Installer + iTerm2: `install.sh` (idempotent symlinks with timestamped backup,
@@ -58,10 +58,18 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
 - Strict TDD note: T1 is data capture; its check is the masked diff, and the automated secrets test is added in T3 (and run against T1 files then).
 
 ### T2
+- Commit: 8084d9e `feat(zsh): split zshrc into modules with lazy nvm and unique guarded PATH`
 - Tests were written first (see T3 commit) and run RED: `bash tests/run.sh` -> `RESULT: 5 test script(s) failed` (aliases/path/startup: `required file missing: zsh/...`; syntax: 10 FAIL lines; secrets: `local.zsh.example defines placeholders`).
 - GREEN after implementation: `RESULT: all tests passed`; startup median 0.129 s vs baseline 1.130 s.
 - Decisions: nvm lazy via `nvm` stub plus default node bin put on PATH directly (node/npm/npx/global npm bins need no stubs); rbenv kept eager with `--no-rehash` and a background `rbenv rehash` (a lazy rbenv was unnecessary: startup is far below budget, and eager preserves `rspec`/`be`/`bundle`). `be` is the omz bundler alias and is not redefined. Kube aliases read `${AWS_ACCOUNT_ID:?...}` at call time. Secret slots in `local.zsh.example` are commented placeholders so install.sh-created `local.zsh` never exports junk values.
 - Route: delegated writer (this worker). Task spec listed `completion.zsh`; no completion code exists beyond tools (ngrok guard lives in tools.zsh), so no empty module was created.
+
+### T3
+- Tests: tests/{run.sh,_lib.zsh,syntax,path,aliases,secrets,startup}.zsh. Written before T2 implementation and run RED (see T2); GREEN: `bash tests/run.sh` -> `RESULT: all tests passed`.
+- Mutation check: an untracked file containing the AWS id makes secrets.zsh fail (`FAIL secret patterns found`, `FAIL 12-digit ids found`).
+- Test files hold the secret patterns in split-string form so `git grep` for them returns nothing.
+- Startup budget: 0.6 s (met; median 0.129 s). Baseline median 1.130 s.
+- shellcheck of install.sh is wired into run.sh and activates once install.sh exists (T4).
 
 ## Next step
 T1–T5 delegated to one writer.
