@@ -43,6 +43,14 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
 - [x] T5 Docs: `README.md` (structure, install, adding a PATH entry, secrets via local.zsh,
       rollback from backup), `.gitignore`. Route: delegated writer.
 
+- [x] T7 Powerlevel10k prompt: p10k as the prompt with instant prompt (`zsh/zshrc` top block,
+      `quiet`), theme loaded from `$HOMEBREW_PREFIX/share/powerlevel10k/` only when present
+      (robbyrussell fallback), repo-local lean config `zsh/p10k.zsh` (`POWERLEVEL9K_CONFIG_FILE`),
+      `--with-tools` installs `powerlevel10k` + four MesloLGS NF fonts (only if missing; starship
+      and the JetBrains cask removed), iTerm2 profile font `MesloLGS-NF-Regular 13`, README section.
+      Route: delegated writer. Checks: `tests/prompt.zsh` RED->GREEN, iterm2/install tests extended,
+      shellcheck, dry-run in a scratch HOME. Commit: a6fac52.
+
 - [ ] T6 Review follow-ups (non-blocking; none fixed yet):
       - R4-001 install.sh `--with-tools` failures swallowed by `&&` + `set -e`.
       - R2-001 startup median hard-coded to index 2 while RUNS=3.
@@ -94,6 +102,13 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
 - RED: tests/docs.zsh -> `FAIL  required file missing: README.md`. GREEN: all 8 sections present, paths named in README exist, `RESULT: all tests passed`.
 - Also fixed: tests/run.sh now forwards STARTUP_BUDGET through `env -i` (verified: budget=0.01 fails as expected).
 - Final: startup median 0.140 s vs baseline 1.080 s (3 runs each).
+
+### T7
+- RED first: `tests/prompt.zsh` A (theme sourced, empty ZSH_THEME, repo config path, quiet instant prompt) and C (instant-prompt block first in zshrc) failed on the old code, plus `tests/iterm2.zsh` font assertion and the install test (powerlevel10k, 4 fonts, no starship).
+- GREEN: `bash tests/run.sh` -> `RESULT: all tests passed`; `shellcheck install.sh tests/run.sh` clean; startup median 0.177 s (robbyrussell path; p10k not installed here).
+- Finding: setting `POWERLEVEL9K_INSTANT_PROMPT=quiet` unconditionally made oh-my-zsh run its update check without a tty (+0.4 s, startup test near budget). Fix: `tools.zsh` unsets it in the no-p10k fallback; test B asserts it.
+- Fonts: `https://github.com/romkatv/powerlevel10k-media/raw/master/<name>.ttf` (spaces as %20). Theme path from `brew info powerlevel10k` caveats: `/opt/homebrew/share/powerlevel10k/powerlevel10k.zsh-theme`. Nothing installed on this machine; `p10k configure` not run.
+- Not verified here: real p10k rendering (the theme is absent), `p10k.zsh` is hand-written from p10k-lean parameter names.
 
 ## Next step
 All tasks T1-T5 done and committed on `main`. Remaining user decisions: run `./install.sh` against the real HOME (not done here), create `zsh/local.zsh` with real values (AWS_ACCOUNT_ID etc.), and decide whether to enable starship/fzf/zoxide/eza in tools.zsh.
