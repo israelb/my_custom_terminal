@@ -43,6 +43,17 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
 - [x] T5 Docs: `README.md` (structure, install, adding a PATH entry, secrets via local.zsh,
       rollback from backup), `.gitignore`. Route: delegated writer.
 
+- [ ] T6 Review follow-ups (non-blocking; none fixed yet):
+      - R4-001 install.sh `--with-tools` failures swallowed by `&&` + `set -e`.
+      - R2-001 startup median hard-coded to index 2 while RUNS=3.
+      - R2-002/R1-002 secrets scan excludes `odd/` silently.
+      - R2-003 `usage()` prints a magic line range (2-10).
+      - R3-001 startup timed on a non-login shell; brew shellenv not exercised.
+      - R3-002 tests depend on host state (omz, nvm, python3 path).
+      - R3-004 `--uninstall --dry-run` misreports.
+      - R3-008 nvm stub ignores the `$NVM_DIR/nvm.sh` layout.
+      - Suggestions: R4-002, R4-003, R2-004..R2-009, R3-003, R3-005..R3-007.
+
 ## Acceptance criteria
 - `tests/run.sh` passes; `shellcheck install.sh` clean.
 - Sourcing the new config in a clean `zsh` yields a PATH with no duplicates and no dead dirs.
@@ -68,7 +79,7 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
 - Commit: 6a099b8 `test: add zsh test suite for syntax, PATH, aliases, secrets and startup time`
 - Tests: tests/{run.sh,_lib.zsh,syntax,path,aliases,secrets,startup}.zsh. Written before T2 implementation and run RED (see T2); GREEN: `bash tests/run.sh` -> `RESULT: all tests passed`.
 - Mutation check: an untracked file containing the AWS id makes secrets.zsh fail (`FAIL secret patterns found`, `FAIL 12-digit ids found`).
-- Test files hold the secret patterns in split-string form so `git grep` for them returns nothing.
+- Test files hold shape patterns only (account-id digits, ARNs, emails, mock hosts, key prefixes, secret-named assignments); no literal secret value, not even split or encoded. A self-guard fails on adjacent quoted-literal concatenation in `tests/`. (Corrects the earlier split-string approach, which only defeated `git grep`.)
 - Startup budget: 0.6 s (met; median 0.129 s). Baseline median 1.130 s.
 - shellcheck of install.sh is wired into run.sh and activates once install.sh exists (T4).
 
