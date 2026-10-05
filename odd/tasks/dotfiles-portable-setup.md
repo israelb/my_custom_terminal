@@ -1,0 +1,60 @@
+# Feature: dotfiles-portable-setup
+
+## Objective
+Back up the current zsh/iTerm2 configuration, then restructure it into a modular, fast,
+portable dotfiles repo with an idempotent installer, tests, and a README.
+
+## Problem
+- Shell startup is 1.2–1.9 s (eager nvm, rbenv, 5 omz plugins, ngrok completion eval).
+- PATH has 39 entries, 10 duplicated (no `typeset -U path`), plus dead entries
+  (`~/Downloads/flutter/bin`, `postgresql@15`).
+- Secrets and account identifiers live inline in `~/.zshrc` (commented creds, AWS account id,
+  Postman mock UUID, GEMINI_API_KEY slot).
+- Everything is in one 202-line `.zshrc`; nothing is portable to another machine.
+
+## Scope (authorized)
+- Repo root: `/Users/developer/src/personal/my_custom_terminal` (new git repo, branch `main`).
+- Read `~/.zshrc`, `~/.zprofile`, `~/.zshenv`, iTerm2 prefs plist. Copy masked backups here.
+- Do NOT modify any file under `$HOME` in this feature. Installation to `$HOME` happens only
+  when the user runs `install.sh` explicitly.
+
+## Constraints
+- Secrets/identifiers must be masked in anything committed (backup included).
+- Keep oh-my-zsh and current plugin set; behavior-preserving except for stale paths and speed.
+- Artifacts in English. Idempotent installer (symlinks, backs up existing targets).
+- TDD: enabled (session config, Strict TDD Mode). Runner: no bats installed → plain zsh test
+  scripts under `tests/` run by `tests/run.sh`, plus `shellcheck` (installed) for bash scripts.
+- Delivery strategy: `ask-on-risk` (default). RDD: user-owned switch, not toggled here.
+
+## Tasks
+- [x] T1 Backup: `backup/` with masked copies of `.zshrc`, `.zprofile`, `.zshenv`, iTerm2
+      plist export (`plutil -convert xml1`), and `backup/MASKED.md` listing what was masked.
+      Route: delegated writer. Checks: diff masked vs original shows only masked lines.
+- [ ] T2 Modular zsh: `zsh/{env,path,aliases,functions,tools,completion}.zsh`, thin
+      `zshenv`/`zprofile`/`zshrc` loaders, `zsh/local.zsh.example` (gitignored `local.zsh` for
+      secrets). PATH built via `typeset -U path`, existence-guarded entries, dead paths removed,
+      nvm/rbenv lazy-loaded. Route: delegated writer. Checks: tests RED→GREEN.
+- [ ] T3 Tests: `tests/run.sh` running zsh scripts: syntax (`zsh -n`), no PATH duplicates,
+      no dead PATH entries, aliases/functions defined, startup time budget, no secret patterns
+      in tracked files; `shellcheck install.sh`. Route: delegated writer (same worker as T2).
+- [ ] T4 Installer + iTerm2: `install.sh` (idempotent symlinks with timestamped backup,
+      `--with-tools` optional brew installs: starship, fzf, zoxide, eza, nerd font),
+      `iterm2/` profile JSON + load instructions. Route: delegated writer.
+- [ ] T5 Docs: `README.md` (structure, install, adding a PATH entry, secrets via local.zsh,
+      rollback from backup), `.gitignore`. Route: delegated writer.
+
+## Acceptance criteria
+- `tests/run.sh` passes; `shellcheck install.sh` clean.
+- Sourcing the new config in a clean `zsh` yields a PATH with no duplicates and no dead dirs.
+- Startup time measured below current baseline (target < 0.6 s).
+- `git grep` for masked patterns returns nothing.
+
+## Progress / evidence
+(fill per task: commit sha, test output)
+
+### T1
+- Route: delegated writer. Check: `diff ~/.zshrc backup/zshrc` shows only lines 122-123, 172, 175-177, 198 (masked values). iTerm2 plist scanned: no emails/ids/keys.
+- Strict TDD note: T1 is data capture; its check is the masked diff, and the automated secrets test is added in T3 (and run against T1 files then).
+
+## Next step
+T1–T5 delegated to one writer.

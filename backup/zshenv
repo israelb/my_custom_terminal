@@ -1,0 +1,5 @@
+. "$HOME/.cargo/env"
+
+export PATH="/Users/developer/Downloads/flutter/bin:$PATH"
+
+export PATH="/Users/developer/flutter/bin:$PATH"

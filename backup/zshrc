@@ -1,0 +1,202 @@
+# If you come from bash you might have to change your $PATH.
+# export PATH=$HOME/bin:/usr/local/bin:$PATH
+
+# Path to your oh-my-zsh installation.
+export ZSH="$HOME/.oh-my-zsh"
+export EDITOR=cursor
+
+# AWS profile for the rotation of the credentials
+export AWS_PROFILE=rotacion-2026
+
+# Set name of the theme to load --- if set to "random", it will
+# load a random theme each time oh-my-zsh is loaded, in which case,
+# to know which specific one was loaded, run: echo $RANDOM_THEME
+# See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
+ZSH_THEME="robbyrussell"
+
+# Set list of themes to pick from when loading at random
+# Setting this variable when ZSH_THEME=random will cause zsh to load
+# a theme from this variable instead of looking in $ZSH/themes/
+# If set to an empty array, this variable will have no effect.
+# ZSH_THEME_RANDOM_CANDIDATES=( "robbyrussell" "agnoster" )
+
+# Uncomment the following line to use case-sensitive completion.
+# CASE_SENSITIVE="true"
+
+# Uncomment the following line to use hyphen-insensitive completion.
+# Case-sensitive completion must be off. _ and - will be interchangeable.
+# HYPHEN_INSENSITIVE="true"
+
+# Uncomment one of the following lines to change the auto-update behavior
+# zstyle ':omz:update' mode disabled  # disable automatic updates
+# zstyle ':omz:update' mode auto      # update automatically without asking
+# zstyle ':omz:update' mode reminder  # just remind me to update when it's time
+
+# Uncomment the following line to change how often to auto-update (in days).
+# zstyle ':omz:update' frequency 13
+
+# Uncomment the following line if pasting URLs and other text is messed up.
+# DISABLE_MAGIC_FUNCTIONS="true"
+
+# Uncomment the following line to disable colors in ls.
+# DISABLE_LS_COLORS="true"
+
+# Uncomment the following line to disable auto-setting terminal title.
+# DISABLE_AUTO_TITLE="true"
+
+# Uncomment the following line to enable command auto-correction.
+# ENABLE_CORRECTION="true"
+
+# Uncomment the following line to display red dots whilst waiting for completion.
+# You can also set it to another string to have that shown instead of the default red dots.
+# e.g. COMPLETION_WAITING_DOTS="%F{yellow}waiting...%f"
+# Caution: this setting can cause issues with multiline prompts in zsh < 5.7.1 (see #5765)
+# COMPLETION_WAITING_DOTS="true"
+
+# Uncomment the following line if you want to disable marking untracked files
+# under VCS as dirty. This makes repository status check for large repositories
+# much, much faster.
+# DISABLE_UNTRACKED_FILES_DIRTY="true"
+
+# Uncomment the following line if you want to change the command execution time
+# stamp shown in the history command output.
+# You can set one of the optional three formats:
+# "mm/dd/yyyy"|"dd.mm.yyyy"|"yyyy-mm-dd"
+# or set a custom format using the strftime function format specifications,
+# see 'man strftime' for details.
+# HIST_STAMPS="mm/dd/yyyy"
+
+# Would you like to use another custom folder than $ZSH/custom?
+# ZSH_CUSTOM=/path/to/new-custom-folder
+
+# Which plugins would you like to load?
+# Standard plugins can be found in $ZSH/plugins/
+# Custom plugins may be added to $ZSH_CUSTOM/plugins/
+# Example format: plugins=(rails git textmate ruby lighthouse)
+# Add wisely, as too many plugins slow down shell startup.
+plugins=(
+  git
+  zsh-autosuggestions
+  zsh-syntax-highlighting
+  zsh-autocomplete
+  bundler
+)
+
+source $ZSH/oh-my-zsh.sh
+
+# User configuration
+
+# export MANPATH="/usr/local/man:$MANPATH"
+
+# You may need to manually set your language environment
+# export LANG=en_US.UTF-8
+
+# Preferred editor for local and remote sessions
+# if [[ -n $SSH_CONNECTION ]]; then
+#   export EDITOR='vim'
+# else
+#   export EDITOR='mvim'
+# fi
+
+# Compilation flags
+# export ARCHFLAGS="-arch x86_64"
+
+# Set personal aliases, overriding those provided by oh-my-zsh libs,
+# plugins, and themes. Aliases can be placed here, though oh-my-zsh
+# users are encouraged to define aliases within the ZSH_CUSTOM folder.
+# For a full list of active aliases, run `alias`.
+#
+# Example aliases
+# alias zshconfig="mate ~/.zshrc"
+# alias ohmyzsh="mate ~/.oh-my-zsh"
+
+alias python="python3"
+alias f5='source ~/.zshrc'
+
+_rspec_with_trace() {
+  echo "Executing: DD_TRACE_ENABLED=false be rspec $*"
+  DD_TRACE_ENABLED=false be rspec "$@"
+}
+alias rspec='_rspec_with_trace'
+
+alias prdkube='kubectl config use-context arn:aws:eks:us-west-2:<AWS_ACCOUNT_ID>:cluster/eks-production-v2'
+alias stgkube='kubectl config use-context arn:aws:eks:us-west-2:<AWS_ACCOUNT_ID>:cluster/eks-staging'
+alias kpods='kubectl get pods'
+
+function kstp() { kubectl exec $@ -it -c stp -- bash; }
+function kstpsh() { kubectl exec $@ -it -c stp -- sh; }
+function kbash() { kubectl exec $@ -it -- bash; }
+function ksh() { kubectl exec $@ -it -- /bin/sh; }
+function klogs() { kubectl logs $@ }
+function kdp() { kubectl delete pod $@ }
+function kde() { kubectl describe pod $@ }
+
+function kfallback() {
+  # Selecciona el primer pod que coincide con el prefijo dado y abre una shell en él
+  local podname=$(kubectl get pods --no-headers -o custom-columns=":metadata.name" | grep "^$1" | head -1)
+  if [ -z "$podname" ]; then
+    echo "No pod found with prefix $1"
+    return 1
+  fi
+
+  # Intenta con kstp(), si falla, intenta con kbash(), y si eso también falla, prueba ksh()
+  if ! kstp "$podname"; then
+    echo "Failed to start bash in stp container, trying bash in default container..."
+    if ! kbash "$podname"; then
+      echo "Failed to start bash in default container, trying /bin/sh..."
+      if ! ksh "$podname"; then
+        echo "Failed to start /bin/sh as well."
+        return 1
+      fi
+    fi
+  fi
+}
+
+if command -v ngrok &>/dev/null; then
+  eval "$(ngrok completion)"
+fi
+
+eval "$(rbenv init - zsh)"
+export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
+export PATH=$HOME/bin:$PATH
+
+
+export NVM_DIR="$HOME/.nvm"
+  [ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && \. "/opt/homebrew/opt/nvm/nvm.sh"  # This loads nvm
+  [ -s "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && \. "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm"  # This loads nvm bash_completion
+
+# compatibility with ruby 2.7
+export OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES
+export PATH="/opt/homebrew/opt/postgresql@15/bin:$PATH"
+
+export YODA_POSTMAN_HOST="<REDACTED_POSTMAN_MOCK_HOST>"
+
+# Tests N8N
+#export POSTGRES_PASSWORD=<REDACTED>
+#export YTP_EMAIL=<REDACTED>
+#export YTP_PASSWORD=<REDACTED>
+
+export PATH="/usr/local/bin:$PATH"
+
+. "$HOME/.local/bin/env"
+
+# Added by LM Studio CLI (lms)
+export PATH="$PATH:/Users/developer/.lmstudio/bin"
+# End of LM Studio CLI section
+
+export PATH="/opt/homebrew/opt/postgresql@17/bin:$PATH"
+
+# >>> graphify + ollama (local backend) >>>
+export OLLAMA_BASE_URL="http://localhost:11434"   # endpoint de tu Ollama local
+export OLLAMA_MODEL="qwen3:8b"                     # modelo para la extracción
+export GRAPHIFY_OLLAMA_NUM_CTX=8192               # ventana de contexto (default ~2-4k se queda corto para código)
+export GRAPHIFY_OLLAMA_KEEP_ALIVE=30m             # mantiene el modelo cargado entre llamadas (evita recargas lentas)
+# <<< graphify + ollama (local backend) <<<
+
+# >>> graphify + gemini (cloud backend, mayor calidad) >>>
+# REEMPLAZA el placeholder por tu API key real (NO la pegues en chats):
+export GEMINI_API_KEY="<REDACTED>"
+export GRAPHIFY_GEMINI_MODEL="gemini-3-flash-preview"   # flash = rapido/barato; cambialo a un pro para mayor calidad
+# Con GEMINI_API_KEY seteada, graphify auto-prefiere Gemini.
+# Para forzar local en codigo sensible: graphify extract <dir> --backend ollama
+# <<< graphify + gemini (cloud backend, mayor calidad) <<<
