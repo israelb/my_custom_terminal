@@ -22,11 +22,15 @@ done
 # The omz bundler alias `be` must not be shadowed by this repo.
 if grep -Eq '^\s*(alias be=|function be\b|be\(\))' "$REPO"/zsh/*.zsh; then fail "be is not redefined"; else pass "be is not redefined"; fi
 
-# EDITOR must point at an installed command (gitui's `e` key and git use it).
-ed=$(zsh -f -c 'source "'"$REPO"'/zsh/env.zsh"; print -r -- $EDITOR' 2>/dev/null)
-[[ -n $ed ]] && command -v "${ed%% *}" >/dev/null 2>&1 && pass "EDITOR resolves to an installed command ($ed)" || fail "EDITOR resolves to an installed command" "EDITOR='$ed'"
-if command -v nvim >/dev/null 2>&1; then
-  [[ $ed == nvim ]] && pass "EDITOR prefers nvim when installed" || fail "EDITOR prefers nvim when installed" "EDITOR='$ed'"
+# EDITOR must point at a runnable editor. It is exported from zsh/zshenv because programs
+# launched by Kitty (kitty-run -> gitui -> `e`) never read env.zsh; gitui execs it without
+# a shell, so an absolute path is required. The minimal PATH mimics that launch environment.
+ed=$(env -i HOME="$HOME" PATH=/usr/bin:/bin zsh -f -c 'source "'"$REPO"'/zsh/zshenv"; print -r -- $EDITOR' 2>/dev/null)
+if [[ -n $ed && -x ${ed%% *} ]]; then pass "zshenv exports a runnable absolute EDITOR ($ed)"; else fail "zshenv exports a runnable absolute EDITOR" "EDITOR='$ed'"; fi
+if [[ -x /opt/homebrew/bin/nvim || -x /usr/local/bin/nvim ]]; then
+  if [[ $ed == */nvim ]]; then pass "EDITOR prefers nvim when installed"; else fail "EDITOR prefers nvim when installed" "EDITOR='$ed'"; fi
 fi
+vis=$(env -i HOME="$HOME" PATH=/usr/bin:/bin zsh -f -c 'source "'"$REPO"'/zsh/zshenv"; print -r -- $VISUAL' 2>/dev/null)
+if [[ $vis == "$ed" ]]; then pass "VISUAL mirrors EDITOR"; else fail "VISUAL mirrors EDITOR" "VISUAL='$vis'"; fi
 
 finish

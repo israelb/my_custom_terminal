@@ -1,10 +1,8 @@
 # Environment variables. No secrets here: those go in local.zsh.
 
 export ZSH="$HOME/.oh-my-zsh"
-# Editor for git, gitui's `e` key and anything else that honors $EDITOR.
-# Prefer Neovim; fall back to vim so the variable always points at a real command.
-if command -v nvim >/dev/null 2>&1; then export EDITOR=nvim; else export EDITOR=vim; fi
-export VISUAL="$EDITOR"
+# EDITOR / VISUAL are exported in zshenv (read by every zsh, including the scripts
+# Kitty launches), so gitui and git see the same editor everywhere.
 
 # AWS profile for the credential rotation.
 export AWS_PROFILE=rotacion-2026

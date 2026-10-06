@@ -26,8 +26,9 @@ fi
 hits=$(grep -nE -- "$regex" $files 2>/dev/null)
 if [[ -z $hits ]]; then pass "no known secret patterns in ${#files} files"; else fail "secret patterns found" "$hits"; fi
 
-# Bare 12-digit numbers (account ids). Floats in the plist are excluded by the lookaround.
-ids=$(grep -nE -- '(^|[^0-9.])[0-9]{12}([^0-9.]|$)' $files 2>/dev/null)
+# Bare 12-digit numbers (account ids). The lookaround excludes floats (plist colours) and
+# hex digests (git commit hashes in nvim/lazy-lock.json) by refusing hex/dot neighbours.
+ids=$(grep -nE -- '(^|[^0-9a-fA-F.])[0-9]{12}([^0-9a-fA-F.]|$)' $files 2>/dev/null)
 if [[ -z $ids ]]; then pass "no 12-digit account ids"; else fail "12-digit ids found" "$ids"; fi
 
 # local.zsh must be ignored; the example must only contain placeholders.

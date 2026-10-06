@@ -8,3 +8,14 @@ typeset -U path PATH
 
 # Flutter SDK.
 [[ -d $HOME/flutter/bin ]] && path=("$HOME/flutter/bin" $path)
+
+# Editor for git, gitui's `e` key and anything else that honors $EDITOR. It lives
+# here (not in env.zsh) because programs launched by Kitty's `launch` run through
+# kitty-run (a zsh script) without an interactive shell, so only ~/.zshenv is read.
+# No external commands (zshenv rule): test the usual install paths, prefer Neovim,
+# and export an absolute path so gitui can exec it without a shell or a full PATH.
+for _ed in /opt/homebrew/bin/nvim /usr/local/bin/nvim /usr/bin/vim /usr/local/bin/vim; do
+  if [[ -x $_ed ]]; then export EDITOR=$_ed; break; fi
+done
+unset _ed
+export VISUAL="$EDITOR"
