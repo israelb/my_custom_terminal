@@ -3,7 +3,7 @@
 source "${0:A:h}/_lib.zsh"
 
 require_files "$REPO"/bin/{claude-sessions,kitty-run}
-cs="$REPO/bin/claude-sessions"
+cs="$cs"
 
 for f in "$REPO"/bin/*(.N); do
   if out=$(zsh -n "$f" 2>&1); then pass "syntax ${f:t}"; else fail "syntax ${f:t}" "$out"; fi
@@ -105,5 +105,11 @@ print -r -- '#!/bin/sh
 echo gitui-ran' > "$tmp/fakebin/gitui"; chmod +x "$tmp/fakebin/gitui"
 out=$(cd "$tmp/notgit" && env -i HOME="$tmp/nohome" PATH="$tmp/fakebin:/usr/bin:/bin" GIT_CEILING_DIRECTORIES="$tmp" zsh -f "$REPO/bin/kitty-run" gitui --watcher </dev/null 2>&1); rc=$?
 [[ $out == *"not inside a git"* && $out != *gitui-ran* && $rc != 0 ]] && pass "kitty-run hints when gitui runs outside a git work tree" || fail "kitty-run hints when gitui runs outside a git work tree" "rc=$rc $out"
+
+# mktemp failure must go through die (message, non-zero), not a bare exit.
+out=$(TMPDIR=/nonexistent-dir-for-test env -i HOME="$tmp" PATH=/usr/bin:/bin TMPDIR=/nonexistent-dir-for-test CLAUDE_CONFIG_DIR="$tmp/cfg" zsh -f "$cs" --list 2>&1 </dev/null); rc=$?
+if (( rc != 0 )) && [[ $out == *'could not create the cache file'* ]]; then pass "mktemp failure is reported through die"; else fail "mktemp failure is reported through die" "rc=$rc out=$out"; fi
+# the dead cache path must not leak into the exec'd claude: the unset precedes exec.
+if grep -q 'unset CLAUDE_SESSIONS_CACHE' "$cs" && [[ $(grep -n 'unset CLAUDE_SESSIONS_CACHE' "$cs" | cut -d: -f1) -lt $(grep -n 'exec claude --resume' "$cs" | cut -d: -f1) ]]; then pass "cache env var is unset before exec claude"; else fail "cache env var is unset before exec claude"; fi
 
 finish

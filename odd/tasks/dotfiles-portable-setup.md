@@ -195,3 +195,9 @@ Run `./install.sh --with-tools` (p10k, fonts, fzf, zoxide, eza, kitty cask, gitu
   - WARNING R4-002 / R2-001 `bin/claude-sessions:83-85,116-117` — every fzf `--preview` re-runs the full python scan of all session files; preview latency scales with total sessions per keystroke. Cache the scan (temp file) once per run.
   - WARNING R3-001 `bin/claude-sessions:74` — `IFS=$'\t' read` collapses consecutive tabs, so an empty `gitBranch` shifts the fields (branch gets the prompts column). Use a non-whitespace separator or `(ps:\t:)` splitting.
   - SUGGESTION R1-001 remote-control socket in `/tmp` (socket-only; acceptable, documented); R4-003 silent fallback when `kitten @ launch` fails; R4-004/R3-002 python3 not guarded (misleading "no sessions"); R2-002 `pair`/`link_dir` naming for bin links; R2-003 unexplained constants (MAX_LINES=200, 3 prompts, `<` filter); R2-004/R2-005 duplicated label build and mixed split idioms; R3-003 `@{path}#L{line}` hint format unproven until run in Kitty; R3-004 tests depend on host python3/git at /usr/bin.
+
+## Native review (RDD) evidence — T10 picker fixes (`7bdddeb`)
+- Assessment base `81a2469`, committed-only: tier **high** (shell in tests/claude_sessions.zsh), 119 lines. Consent **granted**.
+- Lineage `review-816a63a482c5a150`, 4 lenses, **approved without correction**, acknowledged. Reviewed boundary advanced to `fec18f3`.
+- Advisory — two residual defects fixed right after (see T10b below): R4-001/R2-001/R3-003 bare `|| exit 1` on `mktemp`/`scan` (no message, no key wait → overlay vanishes); R4-002/R3-001 `CLAUDE_SESSIONS_CACHE` exported and not unset before `exec claude`, so the resumed process inherits a dead cache path.
+- Remaining SUGGESTIONs (T6): R2-002 dispatch split across two `case`; R2-003 `f` vs `fields` naming; R2-004 `rm -f` on possibly-empty arg; R2-005/R2-006 test wording; R3-002 wait_key prompt goes to stdout while die's message goes to stderr.

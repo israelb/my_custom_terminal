@@ -114,9 +114,10 @@ case "${1:-}" in
   --list|"")
     # Scan once; children (fzf --preview) reuse the file through the env var.
     if [[ -z ${CLAUDE_SESSIONS_CACHE:-} ]]; then
-      cache=$(mktemp "${TMPDIR:-/tmp}/claude-sessions.XXXXXX") || exit 1
+      cache=$(mktemp "${TMPDIR:-/tmp}/claude-sessions.XXXXXX") \
+        || die "claude-sessions: could not create the cache file under ${TMPDIR:-/tmp}"
       trap 'rm -f -- "$cache"' EXIT
-      scan > "$cache" || exit 1
+      scan > "$cache" || die "claude-sessions: scanning session files failed (see the error above)"
       export CLAUDE_SESSIONS_CACHE="$cache"
     fi ;;
 esac
@@ -166,5 +167,8 @@ if [[ -n ${KITTY_WINDOW_ID:-} && -n ${KITTY_LISTEN_ON:-} ]] && command -v kitten
    && kitten @ launch --type=tab --cwd="$cwd" --title="${cwd:t}" claude --resume "$id" >/dev/null 2>&1; then
   exit 0
 fi
-rm -f -- "${cache:-}"   # exec skips the EXIT trap
+# exec skips the EXIT trap: remove only a cache this process created, and do not
+# leak the (now dead) path into the resumed claude process.
+[[ -n ${cache:-} ]] && rm -f -- "$cache"
+unset CLAUDE_SESSIONS_CACHE
 cd "$cwd" && exec claude --resume "$id"
