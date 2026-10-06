@@ -174,9 +174,6 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
 - Verified from primary docs: `launch` finds bare command names in kitty PATH, then default paths, then the login shell PATH, and documents no `~` expansion, so scripts are referenced by bare name (https://sw.kovidgoyal.net/kitty/launch/); `allow_remote_control socket-only` and `listen_on` with `{kitty_pid}` (https://sw.kovidgoyal.net/kitty/conf/); hints `--program=@` copies the provided args when `--linenum-action=self`, placeholders `{path}`/`{line}` (https://sw.kovidgoyal.net/kitty/kittens/hints/); `confirm_os_window_close -1` semantics with shell integration.
 - Not verified: Kitty and fzf are not installed here, so hotkeys, overlay, tab launch, clipboard copy and the fzf UI were not exercised; the literal `@{path}#L{line}` argument is inferred from the docs, not run.
 
-## Next step
-Run `./install.sh --with-tools` (p10k, fonts, fzf, zoxide, eza, kitty cask, gitui, git-delta) when the user decides; open Kitty, check Cmd+G / Cmd+Shift+G and save the project tabs with Cmd+Alt+S as `default.conf`; fill `zsh/local.zsh`; then pick up T6.
-
 ## Native review (RDD) evidence — Kitty + gitui + delta (`191c1e1`)
 - Assessment base `8451461`, committed-only: tier **high** (install.sh process/shell), 390 lines. Consent **granted**.
 - Lineage `review-7d7d479dc2ef2063`, 4 lenses, **approved without correction**, acknowledged. Reviewed boundary advanced to `295761b`.
@@ -201,3 +198,12 @@ Run `./install.sh --with-tools` (p10k, fonts, fzf, zoxide, eza, kitty cask, gitu
 - Lineage `review-816a63a482c5a150`, 4 lenses, **approved without correction**, acknowledged. Reviewed boundary advanced to `fec18f3`.
 - Advisory — two residual defects fixed right after (see T10b below): R4-001/R2-001/R3-003 bare `|| exit 1` on `mktemp`/`scan` (no message, no key wait → overlay vanishes); R4-002/R3-001 `CLAUDE_SESSIONS_CACHE` exported and not unset before `exec claude`, so the resumed process inherits a dead cache path.
 - Remaining SUGGESTIONs (T6): R2-002 dispatch split across two `case`; R2-003 `f` vs `fields` naming; R2-004 `rm -f` on possibly-empty arg; R2-005/R2-006 test wording; R3-002 wait_key prompt goes to stdout while die's message goes to stderr.
+
+## T10b — residual picker fixes (`b6f0d6b`, `91be547`)
+- [x] `mktemp`/`scan` failures go through `die` (message + key wait on a TTY); `CLAUDE_SESSIONS_CACHE` is unset before `exec claude`. Route: inline (one file, mechanical). RED: `TMPDIR=/nonexistent … --list` printed only mktemp's raw error; GREEN: `claude-sessions: could not create the cache file …`, suite all pass.
+- Parent slip recorded honestly: a global `sed` in `b6f0d6b` clobbered the test's `cs=` variable and the suite was committed red; fixed in `91be547` (follow-up commit, no history rewrite). Lesson: never commit without re-running the suite after a search-and-replace.
+- RDD: base `fec18f3`, tier high (22 lines of shell), consent granted, lineage `review-28caa0a8b686017c`, **approved without correction**, acknowledged. Boundary → `91be547`.
+- Advisory (T6): R3-001 the env-leak test is a source grep, not a behavioral assertion; R3-002 scan-failure die path untested; R2-001/R3-003 duplicate TMPDIR assignment in the test; R2-004 "see the error above" presumes scan printed one.
+
+## Next step
+Run `./install.sh` on the real HOME (then `./install.sh --with-tools`), fill `zsh/local.zsh`, first real test of p10k, Kitty hotkeys (`Cmd+G`, `Cmd+Shift+R/C/E`), session save/restore (`Cmd+Alt+S`); then T6.
