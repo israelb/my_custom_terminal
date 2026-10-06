@@ -6,6 +6,8 @@ instructions. Clone anywhere, run one script, get the same shell.
 Startup: about 0.13 s on the author's machine, down from about 1.1 s for the
 original single-file `.zshrc` (see [Tests](#tests) to measure yours).
 
+See [KEYS.md](KEYS.md) for the keyboard cheat sheet (Kitty, gitui, fzf, Claude Code, aliases).
+
 ## Structure
 
 ```
