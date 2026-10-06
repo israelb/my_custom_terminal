@@ -20,6 +20,8 @@ zsh/
   aliases.zsh       python, f5, rspec wrapper, kube aliases
   functions.zsh     kstp/kbash/ksh/klogs/kdp/kde/kfallback
   local.zsh.example template for secrets and machine-specific values
+kitty/              Kitty config, theme, startup session (linked to ~/.config/kitty)
+git/gitconfig       delta pager settings, included from ~/.gitconfig
 iterm2/             how to move iTerm2 settings + a default profile as JSON
 backup/             masked snapshots of the ORIGINAL config (see backup/MASKED.md)
 tests/              zsh test scripts and tests/run.sh
@@ -40,7 +42,8 @@ git clone <this repo> ~/src/my_custom_terminal
 cd ~/src/my_custom_terminal
 ./install.sh --dry-run        # preview, changes nothing
 ./install.sh                  # link the files, create zsh/local.zsh
-./install.sh --with-tools     # optional: brew install fzf zoxide eza powerlevel10k + MesloLGS NF fonts
+./install.sh --with-tools     # optional: brew install fzf zoxide eza powerlevel10k gitui git-delta,
+                              # the kitty cask and MesloLGS NF fonts
 exec zsh
 ```
 
@@ -72,6 +75,36 @@ config activates fzf, zoxide or eza yet, so add their `eval`/`init` lines to
   matching project (or when they differ from the global version); `kubecontext`
   shows only while typing kubectl, helm, k9s and similar commands; `aws` only for
   aws, terraform and pulumi.
+
+## Second terminal: Kitty
+
+Kitty runs next to iTerm2 for two things iTerm2 does not do well here: restoring
+your project tabs after a restart, and one key for a gitui split. Config:
+`kitty/kitty.conf` (linked to `~/.config/kitty`), Catppuccin Mocha colors in
+`kitty/theme.conf`. Install notes and PATH: `kitty/README.md`.
+
+| Key | Action |
+|-----|--------|
+| `Cmd+G` | split right in the current directory running `gitui --watcher` |
+| `Cmd+Shift+G` | new tab in the current directory, already split: shell left, gitui right |
+| `Cmd+T` | new tab in the current directory |
+| `Cmd+D` / `Cmd+Shift+D` | vertical / horizontal split (Cmd+Shift+D replaces kitty's close_window default) |
+| `Cmd+Alt+arrows` | move between splits |
+| `Cmd+Shift+Enter` | zoom the active split (stack layout), again to restore |
+| `Cmd+1` .. `Cmd+9` | go to tab N |
+| `Cmd+Shift+S` | save the current tabs and splits as a session file |
+
+- **Restore tabs**: kitty has no automatic save-on-quit. `startup_session`
+  loads `kitty/sessions/default.conf` at every start. Open your project tabs,
+  press `Cmd+Shift+S`, enter `default.conf`; the file is written into the repo
+  (it holds your project paths, so review it before committing).
+  See https://sw.kovidgoyal.net/kitty/sessions/.
+- **gitui**: `gu` in any shell runs `gitui --watcher`; config lives in
+  `~/.config/gitui/` and needs nothing from this repo.
+- **delta**: `git/gitconfig` sets delta as the git pager (line numbers,
+  `n`/`N` navigation, `zdiff3` conflicts). `install.sh` never replaces
+  `~/.gitconfig` (it holds your identity); it adds one `include.path` entry,
+  once, and `--uninstall` removes exactly that entry.
 
 ## How PATH works
 
@@ -158,6 +191,8 @@ shellcheck install.sh
 | `tests/install.zsh` | installer in a throwaway HOME: dry-run, idempotency, backup, uninstall |
 | `tests/iterm2.zsh` | `iterm2/profile.json` is valid, path-free, uses the MesloLGS font |
 | `tests/prompt.zsh` | p10k loads when installed, robbyrussell fallback, instant prompt first |
+| `tests/kitty.zsh` | kitty config: font, splits layout, gitui hotkeys, theme, session |
+| `tests/git.zsh` | gitconfig keys; include added once and removed on uninstall; kitty link |
 | `tests/docs.zsh` | this README has the required sections and real paths |
 
 `STARTUP_BUDGET=0.9 bash tests/run.sh` loosens the startup budget on a slow machine.

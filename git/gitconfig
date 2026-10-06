@@ -1,0 +1,18 @@
+# Included from ~/.gitconfig by install.sh ([include] path); it never holds
+# identity. delta: https://dandavison.github.io/delta/get-started.html
+[core]
+	pager = delta
+
+[interactive]
+	diffFilter = delta --color-only
+
+[delta]
+	navigate = true
+	side-by-side = false
+	line-numbers = true
+
+[merge]
+	conflictStyle = zdiff3
+
+[diff]
+	colorMoved = default

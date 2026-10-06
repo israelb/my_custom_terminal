@@ -5,7 +5,7 @@ require_files "$REPO"/zsh/{aliases.zsh,functions.zsh}
 source "$REPO/zsh/aliases.zsh"
 source "$REPO/zsh/functions.zsh"
 
-for a in python f5 rspec prdkube stgkube kpods; do
+for a in python f5 rspec prdkube stgkube kpods gu; do
   assert_true "alias $a" alias $a
 done
 for fn in kstp kstpsh kbash ksh klogs kdp kde kfallback _rspec_with_trace; do

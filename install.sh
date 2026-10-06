@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Install the zsh dotfiles by symlinking them into $HOME.
 #
-#   ./install.sh                 link zshenv/zprofile/zshrc, create zsh/local.zsh
+#   ./install.sh                 link zshenv/zprofile/zshrc and ~/.config/kitty, add the git include
 #   ./install.sh --dry-run       print what would happen, change nothing
-#   ./install.sh --with-tools    also brew install fzf zoxide eza powerlevel10k + MesloLGS NF fonts
-#   ./install.sh --uninstall     remove the links and restore the newest backups
+#   ./install.sh --with-tools    also brew install fzf zoxide eza powerlevel10k gitui git-delta,
+#                                the kitty cask and MesloLGS NF fonts
+#   ./install.sh --uninstall     remove the links/include and restore the newest backups
 #
 # Idempotent: re-running changes nothing once everything is linked.
 # Existing non-matching targets are moved to ~/.dotfiles-backup-<timestamp>/.
@@ -15,7 +16,9 @@ BACKUP_GLOB_PREFIX="$HOME/.dotfiles-backup-"
 
 # source file (in zsh/) : target name (in $HOME)
 LINKS=("zshenv:.zshenv" "zprofile:.zprofile" "zshrc:.zshrc")
-BREW_FORMULAE=(fzf zoxide eza powerlevel10k)
+BREW_FORMULAE=(fzf zoxide eza powerlevel10k gitui git-delta)
+BREW_CASKS=(kitty)
+GITCONFIG_INCLUDE="$DOTFILES_DIR/git/gitconfig"
 # Fonts recommended by the Powerlevel10k README ("Manual font installation"),
 # downloaded into ~/Library/Fonts only when missing.
 FONT_BASE_URL="https://github.com/romkatv/powerlevel10k-media/raw/master"
@@ -27,7 +30,7 @@ UNINSTALL=0
 BACKUP_DIR=""
 
 usage() {
-  sed -n '2,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 log() { printf '%s\n' "$*"; }
@@ -58,6 +61,49 @@ link_one() {
   ((DRY_RUN)) || ln -s "$src" "$dst"
 }
 
+# Link a repo directory (not under zsh/) into $HOME, e.g. kitty -> ~/.config/kitty.
+link_dir() {
+  local src="$DOTFILES_DIR/$1" dst="$HOME/$2"
+
+  if [[ -L $dst && "$(readlink "$dst")" == "$src" ]]; then
+    log "ok: $dst already linked"
+    return
+  fi
+  if [[ -e $dst || -L $dst ]]; then
+    ensure_backup_dir
+    act "back up $dst -> $BACKUP_DIR/$2"
+    if ! ((DRY_RUN)); then
+      mkdir -p "$(dirname "$BACKUP_DIR/$2")"
+      mv "$dst" "$BACKUP_DIR/$2"
+    fi
+  fi
+  act "link $dst -> $src"
+  if ! ((DRY_RUN)); then
+    mkdir -p "$(dirname "$dst")"
+    ln -s "$src" "$dst"
+  fi
+}
+
+# ~/.gitconfig holds the user's identity, so it is never replaced: add one
+# include.path entry pointing at git/gitconfig instead (idempotent).
+add_git_include() {
+  if git config --global --get-all include.path 2>/dev/null | grep -Fxq -- "$GITCONFIG_INCLUDE"; then
+    log "ok: ~/.gitconfig already includes $GITCONFIG_INCLUDE"
+    return
+  fi
+  act "git config --global --add include.path $GITCONFIG_INCLUDE"
+  ((DRY_RUN)) || git config --global --add include.path "$GITCONFIG_INCLUDE"
+}
+
+remove_git_include() {
+  if git config --global --get-all include.path 2>/dev/null | grep -Fxq -- "$GITCONFIG_INCLUDE"; then
+    act "git config --global --unset include.path $GITCONFIG_INCLUDE"
+    ((DRY_RUN)) || git config --global --fixed-value --unset include.path "$GITCONFIG_INCLUDE"
+  else
+    log "ok: no gitconfig include to remove"
+  fi
+}
+
 create_local() {
   local local_file="$DOTFILES_DIR/zsh/local.zsh"
   if [[ -e $local_file ]]; then
@@ -84,6 +130,14 @@ install_tools() {
     else
       act "brew install $pkg"
       ((DRY_RUN)) || brew install "$pkg"
+    fi
+  done
+  for pkg in "${BREW_CASKS[@]}"; do
+    if ! ((DRY_RUN)) && brew list --cask "$pkg" >/dev/null 2>&1; then
+      log "ok: cask $pkg already installed"
+    else
+      act "brew install --cask $pkg"
+      ((DRY_RUN)) || brew install --cask "$pkg"
     fi
   done
   install_fonts
@@ -141,6 +195,22 @@ uninstall_one() {
   fi
 }
 
+uninstall_dir() {
+  local src="$DOTFILES_DIR/$1" dst="$HOME/$2" backup
+  if [[ -L $dst && "$(readlink "$dst")" == "$src" ]]; then
+    act "remove link $dst"
+    ((DRY_RUN)) || rm "$dst"
+  elif [[ -e $dst || -L $dst ]]; then
+    log "skip: $dst is not managed by this repo"
+    return
+  fi
+  backup="$(find_backup_for "$2")"
+  if [[ -n $backup && ! -e $dst && ! -L $dst ]]; then
+    act "restore $backup/$2 -> $dst"
+    ((DRY_RUN)) || mv "$backup/$2" "$dst"
+  fi
+}
+
 main() {
   local arg pair
   for arg in "$@"; do
@@ -155,6 +225,8 @@ main() {
 
   if ((UNINSTALL)); then
     for pair in "${LINKS[@]}"; do uninstall_one "${pair%%:*}" "${pair##*:}"; done
+    uninstall_dir kitty .config/kitty
+    remove_git_include
     exit 0
   fi
 
@@ -163,6 +235,8 @@ main() {
   fi
 
   for pair in "${LINKS[@]}"; do link_one "${pair%%:*}" "${pair##*:}"; done
+  link_dir kitty .config/kitty
+  add_git_include
   create_local
   ((WITH_TOOLS)) && install_tools
 

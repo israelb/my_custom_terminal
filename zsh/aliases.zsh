@@ -14,3 +14,6 @@ alias rspec='_rspec_with_trace'
 alias prdkube='kubectl config use-context arn:aws:eks:us-west-2:${AWS_ACCOUNT_ID:?set AWS_ACCOUNT_ID in zsh/local.zsh}:cluster/eks-production-v2'
 alias stgkube='kubectl config use-context arn:aws:eks:us-west-2:${AWS_ACCOUNT_ID:?set AWS_ACCOUNT_ID in zsh/local.zsh}:cluster/eks-staging'
 alias kpods='kubectl get pods'
+
+# gitui with the notify-based file watcher (https://github.com/gitui-org/gitui, `gitui --help`).
+alias gu='gitui --watcher'

@@ -32,4 +32,10 @@ path_prepend_if_dir \
 # LM Studio CLI (lms).
 path_append_if_dir "$HOME/.lmstudio/bin"
 
+# kitty and kitten from the app bundle (the official installer and the Homebrew
+# cask both place kitty.app in /Applications). Kitty advises symlinking, not
+# copying; a PATH entry does the same without touching ~/.local/bin.
+# https://sw.kovidgoyal.net/kitty/binary/
+path_append_if_dir /Applications/kitty.app/Contents/MacOS
+
 unset _brew_prefix
