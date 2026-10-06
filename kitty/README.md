@@ -19,6 +19,39 @@ so this repo also appends `/Applications/kitty.app/Contents/MacOS` to PATH in
 
 Kitty has no automatic save-on-quit. `startup_session sessions/default.conf`
 loads a file at every start. To capture your project tabs: open them, press
-`Cmd+Shift+S`, enter `default.conf`. The saved file replaces
+`Cmd+Alt+S`, enter `default.conf`. The saved file replaces
 `sessions/default.conf` in this repo (review the diff before committing; it
 contains your project paths).
+
+## Hotkeys added for overlays and Claude Code
+
+| Key | Action |
+|-----|--------|
+| `Cmd+Shift+R` | `launch --type=overlay` running `kitty-run gitui --watcher` |
+| `Cmd+Shift+C` | overlay running `kitty-run claude-sessions` |
+| `Cmd+Shift+E` | `kitten hints --type=linenum --program=@ --linenum-action=self @{path}#L{line}` |
+| `Cmd+Alt+S` | `save_as_session` (moved from `Cmd+Shift+S`; kitty treats Option as `alt`) |
+
+Decisions (sources: https://sw.kovidgoyal.net/kitty/launch/,
+https://sw.kovidgoyal.net/kitty/kittens/hints/,
+https://sw.kovidgoyal.net/kitty/remote-control/,
+https://sw.kovidgoyal.net/kitty/conf/):
+
+- **Helper scripts by bare name.** `launch` searches kitty's own PATH, then a
+  default path list, then your login shell's PATH. The docs do not promise `~`
+  expansion in launch arguments, so `kitty.conf` uses `kitty-run`, and
+  `install.sh` symlinks `bin/kitty-run` and `bin/claude-sessions` into
+  `~/.local/bin`, which `zsh/path.zsh` adds to PATH (guarded). `kitty-run`
+  itself prepends `~/.local/bin` and Homebrew to PATH. It prints
+  "`<cmd>` is not installed" and waits for a key when a tool is missing.
+- **Remote control.** `allow_remote_control socket-only` accepts requests only
+  over the socket and denies the TTY; `listen_on unix:/tmp/kitty-{kitty_pid}`
+  gives one socket per instance (`KITTY_LISTEN_ON` is set in its windows, so
+  `kitten @` finds it). Any local process of your user that can reach the socket
+  can control kitty, so this is the narrowest setting that supports opening tabs.
+  Both options need a kitty restart.
+- **Reference copy.** The hints docs say `--program=@` copies the provided
+  arguments when `--linenum-action=self`, with `{path}` and `{line}`
+  placeholders, so no helper script is needed.
+- **Not verified here:** Kitty is not installed on this machine, so the hotkeys,
+  the overlay, the tab launch and the clipboard copy were not exercised.

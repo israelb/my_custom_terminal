@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install the zsh dotfiles by symlinking them into $HOME.
 #
-#   ./install.sh                 link zshenv/zprofile/zshrc and ~/.config/kitty, add the git include
+#   ./install.sh                 link zshenv/zprofile/zshrc, ~/.config/kitty and bin/* into ~/.local/bin, add the git include
 #   ./install.sh --dry-run       print what would happen, change nothing
 #   ./install.sh --with-tools    also brew install fzf zoxide eza powerlevel10k gitui git-delta,
 #                                the kitty cask and MesloLGS NF fonts
@@ -16,6 +16,8 @@ BACKUP_GLOB_PREFIX="$HOME/.dotfiles-backup-"
 
 # source file (in zsh/) : target name (in $HOME)
 LINKS=("zshenv:.zshenv" "zprofile:.zprofile" "zshrc:.zshrc")
+# repo bin/ scripts linked into ~/.local/bin (Kitty launches them by bare name)
+BIN_SCRIPTS=(kitty-run claude-sessions)
 BREW_FORMULAE=(fzf zoxide eza powerlevel10k gitui git-delta)
 BREW_CASKS=(kitty)
 GITCONFIG_INCLUDE="$DOTFILES_DIR/git/gitconfig"
@@ -226,6 +228,7 @@ main() {
   if ((UNINSTALL)); then
     for pair in "${LINKS[@]}"; do uninstall_one "${pair%%:*}" "${pair##*:}"; done
     uninstall_dir kitty .config/kitty
+    for pair in "${BIN_SCRIPTS[@]}"; do uninstall_dir "bin/$pair" ".local/bin/$pair"; done
     remove_git_include
     exit 0
   fi
@@ -236,6 +239,7 @@ main() {
 
   for pair in "${LINKS[@]}"; do link_one "${pair%%:*}" "${pair##*:}"; done
   link_dir kitty .config/kitty
+  for pair in "${BIN_SCRIPTS[@]}"; do link_dir "bin/$pair" ".local/bin/$pair"; done
   add_git_include
   create_local
   ((WITH_TOOLS)) && install_tools

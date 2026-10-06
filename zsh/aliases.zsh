@@ -17,3 +17,6 @@ alias kpods='kubectl get pods'
 
 # gitui with the notify-based file watcher (https://github.com/gitui-org/gitui, `gitui --help`).
 alias gu='gitui --watcher'
+
+# Claude Code session picker (bin/claude-sessions, linked into ~/.local/bin by install.sh).
+alias cs='claude-sessions'

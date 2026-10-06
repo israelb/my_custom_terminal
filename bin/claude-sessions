@@ -1,0 +1,131 @@
+#!/usr/bin/env zsh
+# claude-sessions: pick a Claude Code session with fzf and resume it.
+#
+#   claude-sessions               fzf picker; opens a Kitty tab (or resumes here)
+#   claude-sessions --list        print rows (no fzf): label<TAB>id<TAB>cwd
+#   claude-sessions --resolve ID  print cwd<TAB>id for a session id
+#   claude-sessions --preview ID  print the preview used by fzf
+#
+# Sessions live in ${CLAUDE_CONFIG_DIR:-~/.claude}/projects/<escaped-cwd>/<id>.jsonl.
+# Only the first lines of each file are read, so listing stays fast.
+emulate -L zsh
+setopt pipefail
+
+zmodload zsh/datetime
+root="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects"
+self="${0:A}"
+
+# Emit one TSV record per session, newest first: epoch, id, cwd, branch, prompts (US-separated).
+scan() {
+  python3 - "$root" <<'PY'
+import glob, json, os, sys
+
+SEP = "\x1f"
+MAX_LINES = 200
+
+def text_of(content):
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return " ".join(b.get("text", "") for b in content
+                        if isinstance(b, dict) and b.get("type") == "text")
+    return ""
+
+rows = []
+for path in glob.glob(os.path.join(sys.argv[1], "*", "*.jsonl")):
+    sid = os.path.basename(path)[:-6]
+    cwd = branch = ""
+    prompts = []
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            for n, line in enumerate(fh):
+                if n >= MAX_LINES or len(prompts) >= 3:
+                    break
+                if '"user"' not in line:
+                    continue
+                try:
+                    rec = json.loads(line)
+                except ValueError:
+                    continue
+                if rec.get("type") != "user":
+                    continue
+                prompt = " ".join(text_of((rec.get("message") or {}).get("content")).split())
+                if not prompt or prompt.startswith("<"):
+                    continue
+                if not prompts:
+                    cwd = rec.get("cwd", "")
+                    branch = rec.get("gitBranch", "") or ""
+                    sid = rec.get("sessionId", sid) or sid
+                prompts.append(prompt)
+        mtime = os.path.getmtime(path)
+    except OSError:
+        continue
+    if prompts:
+        rows.append((mtime, sid, cwd, branch, SEP.join(prompts)))
+
+rows.sort(key=lambda r: r[0], reverse=True)
+for mtime, sid, cwd, branch, prompts in rows:
+    print("\t".join([str(mtime), sid, cwd, branch, prompts]))
+PY
+}
+
+list_rows() {
+  local mtime sid cwd branch prompts first label stamp
+  scan | while IFS=$'\t' read -r mtime sid cwd branch prompts; do
+    first="${prompts%%$'\x1f'*}"
+    stamp=$(strftime '%Y-%m-%d %H:%M' "${mtime%%.*}")
+    label="$stamp  ${cwd:t}  ${branch:--}  ${first[1,60]}"
+    [[ -d $cwd ]] || label="$stamp  ${cwd:t} [cwd missing]  ${branch:--}  ${first[1,60]}"
+    print -r -- "$label"$'\t'"$sid"$'\t'"$cwd"
+  done
+}
+
+record_for() {  # id -> TSV record from scan
+  scan | awk -F'\t' -v id="$1" '$2 == id { print; exit }'
+}
+
+case "${1:-}" in
+  --list)
+    list_rows
+    exit 0 ;;
+  --resolve)
+    rec=$(record_for "${2:?usage: claude-sessions --resolve <session-id>}")
+    [[ -n $rec ]] || { print -r -- "claude-sessions: unknown session ${2}" >&2; exit 1; }
+    print -r -- "${${(ps:\t:)rec}[3]}"$'\t'"${${(ps:\t:)rec}[2]}"
+    exit 0 ;;
+  --preview)
+    rec=$(record_for "${2:?usage: claude-sessions --preview <session-id>}")
+    [[ -n $rec ]] || exit 1
+    f=("${(@ps:\t:)rec}")
+    print -r -- "cwd:     $f[3]"
+    print -r -- "session: $f[2]"
+    print -r -- "branch:  ${f[4]:--}"
+    print
+    print -rl -- "${(@ps:\x1f:)f[5]}"
+    exit 0 ;;
+  "") ;;
+  *) print -r -- "usage: claude-sessions [--list | --resolve ID | --preview ID]" >&2; exit 2 ;;
+esac
+
+command -v fzf >/dev/null 2>&1 || { print -r -- "claude-sessions: fzf is not installed — run ./install.sh --with-tools" >&2; exit 127; }
+command -v claude >/dev/null 2>&1 || { print -r -- "claude-sessions: claude (Claude Code) is not on PATH" >&2; exit 127; }
+
+rows=$(list_rows)
+[[ -n $rows ]] || { print -r -- "claude-sessions: no sessions under $root" >&2; exit 1; }
+
+pick=$(print -r -- "$rows" | fzf --delimiter=$'\t' --with-nth=1 --no-sort --prompt='session> ' \
+  --preview "${(q)self} --preview {2}" --preview-window=right:50%:wrap) || exit 0
+[[ -n $pick ]] || exit 0
+
+fields=("${(@ps:\t:)pick}")
+id="$fields[2]"
+cwd="$fields[3]"
+[[ -d $cwd ]] || { print -r -- "claude-sessions: the working directory no longer exists: $cwd" >&2; read -rsk1 '?Press any key to close... ' </dev/tty; exit 1; }
+
+# Inside Kitty with remote control on (allow_remote_control socket-only +
+# listen_on, see kitty/kitty.conf) open a tab; otherwise resume in this window.
+if [[ -n ${KITTY_WINDOW_ID:-} && -n ${KITTY_LISTEN_ON:-} ]] && command -v kitten >/dev/null 2>&1 \
+   && kitten @ launch --type=tab --cwd="$cwd" --title="${cwd:t}" claude --resume "$id" >/dev/null 2>&1; then
+  exit 0
+fi
+cd "$cwd" && exec claude --resume "$id"

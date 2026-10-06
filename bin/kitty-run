@@ -1,0 +1,27 @@
+#!/usr/bin/env zsh
+# kitty-run <cmd> [args...]: run <cmd>, but never let a Kitty overlay or split
+# vanish silently. If the tool is missing (or gitui has no repo), print why and
+# wait for a key. Kitty `launch` does not go through ~/.zshrc, so PATH is
+# extended here for the tools this repo installs.
+# https://sw.kovidgoyal.net/kitty/launch/#finding-executables
+path=("$HOME/.local/bin" /opt/homebrew/bin /usr/local/bin $path)
+
+wait_key() {
+  [[ -t 0 ]] || return 0
+  print -n 'Press any key to close... '
+  read -rsk1
+  print
+}
+
+die() { print -r -- "$1" >&2; wait_key; exit "${2:-1}"; }
+
+(( $# )) || die 'usage: kitty-run <command> [args...]' 2
+cmd="$1"
+
+command -v "$cmd" >/dev/null 2>&1 || die "$cmd is not installed — run ./install.sh --with-tools" 127
+
+if [[ $cmd == gitui ]] && ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  die "gitui: $PWD is not inside a git work tree — cd into a repository and try again"
+fi
+
+exec "$@"

@@ -26,6 +26,7 @@ _brew_prefix="${HOMEBREW_PREFIX:-/opt/homebrew}"
 path_prepend_if_dir \
   "$_brew_prefix/opt/libpq/bin" \
   "$HOME/bin" \
+  "$HOME/.local/bin" \
   /usr/local/bin \
   "$_brew_prefix/opt/postgresql@17/bin"
 

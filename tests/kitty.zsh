@@ -16,7 +16,36 @@ grep -Eq '^map +cmd\+shift\+g +combine .*new_tab_with_cwd.*gitui --watcher' "$co
   && pass "cmd+shift+g opens a tab already split with gitui" || fail "cmd+shift+g opens a tab already split with gitui"
 grep -Eq '^include +theme\.conf$' "$conf" && pass "kitty.conf includes theme.conf" || fail "kitty.conf includes theme.conf"
 grep -Eq '^startup_session +sessions/default\.conf$' "$conf" && pass "startup_session points at sessions/default.conf" || fail "startup_session points at sessions/default.conf"
-grep -Eq '^save_as_session|^map .* save_as_session ' "$conf" && pass "a hotkey saves the session" || fail "a hotkey saves the session"
+grep -Eq '^map +cmd\+alt\+s +save_as_session ' "$conf" && pass "cmd+alt+s saves the session" || fail "cmd+alt+s saves the session"
+grep -Eq '^map +cmd\+shift\+s( |$)' "$conf" && fail "cmd+shift+s is no longer mapped" || pass "cmd+shift+s is no longer mapped"
+grep -Eq '^confirm_os_window_close +-1$' "$conf" && pass "confirm_os_window_close is -1" || fail "confirm_os_window_close is -1"
+
+# Overlays go through the kitty-run guard so a missing tool leaves a message.
+line=$(grep -E '^map +cmd\+shift\+r +launch ' "$conf")
+if [[ $line == *--type=overlay* && $line == *--cwd=current* && $line == *'kitty-run gitui --watcher'* ]]; then
+  pass "cmd+shift+r opens a guarded gitui overlay"
+else
+  fail "cmd+shift+r opens a guarded gitui overlay" "$line"
+fi
+line=$(grep -E '^map +cmd\+shift\+c +launch ' "$conf")
+if [[ $line == *--type=overlay* && $line == *'kitty-run claude-sessions'* ]]; then
+  pass "cmd+shift+c opens the session picker overlay"
+else
+  fail "cmd+shift+c opens the session picker overlay" "$line"
+fi
+line=$(grep -E '^map +cmd\+shift\+e +kitten hints ' "$conf")
+if [[ $line == *--type=linenum* && $line == *--program=@* && $line == *--linenum-action=self* && $line == *'@{path}#L{line}'* ]]; then
+  pass "cmd+shift+e copies @path#Lline via hints"
+else
+  fail "cmd+shift+e copies @path#Lline via hints" "$line"
+fi
+for k in cmd+g cmd+shift+g; do
+  line=$(grep -E "^map +${k//+/\\+} +" "$conf")
+  [[ $line == *'kitty-run gitui'* ]] && pass "$k launches gitui through kitty-run" || fail "$k launches gitui through kitty-run" "$line"
+done
+grep -Eq '^allow_remote_control +socket-only$' "$conf" && pass "remote control limited to the socket" || fail "remote control limited to the socket"
+grep -Eq '^listen_on +unix:/tmp/kitty-\{kitty_pid\}$' "$conf" && pass "listen_on uses a per-pid unix socket" || fail "listen_on uses a per-pid unix socket"
+grep -Eq '^ +"\$HOME/\.local/bin" *\\?$|^path_prepend_if_dir +"\$HOME/\.local/bin"' "$REPO/zsh/path.zsh" && pass "~/.local/bin is a guarded PATH entry" || fail "~/.local/bin is a guarded PATH entry"
 grep -Eq '^(foreground|background) +#' "$REPO/kitty/theme.conf" && pass "theme sets foreground/background" || fail "theme sets foreground/background"
 if grep -rqi ghostty "$REPO/kitty"; then fail "no ghostty strings in kitty/"; else pass "no ghostty strings in kitty/"; fi
 
@@ -25,5 +54,6 @@ grep -Fq 'path_append_if_dir /Applications/kitty.app/Contents/MacOS' "$REPO/zsh/
 # aliases: gu opens gitui with the watcher
 source "$REPO/zsh/aliases.zsh"
 [[ ${aliases[gu]} == 'gitui --watcher' ]] && pass "alias gu -> gitui --watcher" || fail "alias gu -> gitui --watcher"
+[[ ${aliases[cs]} == 'claude-sessions' ]] && pass "alias cs -> claude-sessions" || fail "alias cs -> claude-sessions"
 
 finish

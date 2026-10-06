@@ -11,7 +11,7 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/repo"
 cp "$REPO/install.sh" "$tmp/repo/"
 cp -R "$REPO/zsh" "$tmp/repo/zsh"
-cp -R "$REPO/git" "$REPO/kitty" "$tmp/repo/"
+cp -R "$REPO/git" "$REPO/kitty" "$REPO/bin" "$tmp/repo/"
 rm -f "$tmp/repo/zsh/local.zsh"
 
 home="$tmp/home"
@@ -30,6 +30,10 @@ out=$(run_install --dry-run 2>&1); rc=$?
 [[ -z $(print -l $home/.dotfiles-backup-*(N)) ]] && pass "dry-run creates no backup dir" || fail "dry-run creates no backup dir"
 # --- dry-run plans the kitty link and the gitconfig include ---
 [[ $out == *"would: link $home/.config/kitty -> $tmp/repo/kitty"* ]] && pass "dry-run plans the kitty link" || fail "dry-run plans the kitty link" "$out"
+for b in kitty-run claude-sessions; do
+  [[ $out == *"would: link $home/.local/bin/$b -> $tmp/repo/bin/$b"* ]] && pass "dry-run plans the $b link" || fail "dry-run plans the $b link" "$out"
+done
+[[ ! -e $home/.local ]] && pass "dry-run does not create ~/.local" || fail "dry-run does not create ~/.local"
 [[ $out == *"would: git config --global --add include.path"* ]] && pass "dry-run plans the gitconfig include" || fail "dry-run plans the gitconfig include"
 
 [[ $out == *"would"* ]] && pass "dry-run describes planned actions" || fail "dry-run describes planned actions" "$out"
@@ -49,6 +53,13 @@ backups=(${(f)"$(print -l $home/.dotfiles-backup-*(N/))"})
 (( ${#backups} == 1 )) && pass "exactly one backup dir" || fail "exactly one backup dir" "${#backups}"
 [[ $(<"${backups[1]}/.zshrc") == "old zshrc" && $(<"${backups[1]}/.zprofile") == "old zprofile" ]] \
   && pass "old files preserved in backup" || fail "old files preserved in backup"
+for b in kitty-run claude-sessions; do
+  if [[ -L $home/.local/bin/$b && $(readlink "$home/.local/bin/$b") == "$tmp/repo/bin/$b" && -x $tmp/repo/bin/$b ]]; then
+    pass "~/.local/bin/$b -> repo bin/$b (executable)"
+  else
+    fail "~/.local/bin/$b -> repo bin/$b (executable)" "$(ls -ld "$home/.local/bin/$b" 2>&1)"
+  fi
+done
 [[ -f $tmp/repo/zsh/local.zsh ]] && pass "local.zsh created from example" || fail "local.zsh created from example"
 
 # --- idempotent second run ---
@@ -77,6 +88,8 @@ out=$(run_install --uninstall 2>&1); rc=$?
 [[ ! -L $home/.zshrc && $(<"$home/.zshrc") == "old zshrc" ]] && pass "uninstall restores ~/.zshrc" || fail "uninstall restores ~/.zshrc"
 [[ ! -L $home/.zprofile && $(<"$home/.zprofile") == "old zprofile" ]] && pass "uninstall restores ~/.zprofile" || fail "uninstall restores ~/.zprofile"
 [[ ! -e $home/.zshenv && ! -L $home/.zshenv ]] && pass "uninstall removes ~/.zshenv link (nothing to restore)" || fail "uninstall removes ~/.zshenv link"
+[[ ! -e $home/.local/bin/kitty-run && ! -L $home/.local/bin/kitty-run && ! -L $home/.local/bin/claude-sessions ]] \
+  && pass "uninstall removes the bin links" || fail "uninstall removes the bin links"
 run_install --uninstall >/dev/null 2>&1 && pass "uninstall is idempotent" || fail "uninstall is idempotent"
 
 finish

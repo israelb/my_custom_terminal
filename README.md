@@ -92,13 +92,29 @@ your project tabs after a restart, and one key for a gitui split. Config:
 | `Cmd+Alt+arrows` | move between splits |
 | `Cmd+Shift+Enter` | zoom the active split (stack layout), again to restore |
 | `Cmd+1` .. `Cmd+9` | go to tab N |
-| `Cmd+Shift+S` | save the current tabs and splits as a session file |
+| `Cmd+Shift+R` | review overlay: `gitui --watcher` over the current window |
+| `Cmd+Shift+C` | Claude Code session picker (fzf) in an overlay |
+| `Cmd+Shift+E` | pick a `file:line` on screen and copy `@path#Lline` |
+| `Cmd+Alt+S` | save the current tabs and splits as a session file |
 
 - **Restore tabs**: kitty has no automatic save-on-quit. `startup_session`
   loads `kitty/sessions/default.conf` at every start. Open your project tabs,
-  press `Cmd+Shift+S`, enter `default.conf`; the file is written into the repo
+  press `Cmd+Alt+S`, enter `default.conf`; the file is written into the repo
   (it holds your project paths, so review it before committing).
   See https://sw.kovidgoyal.net/kitty/sessions/.
+- **Claude Code session picker**: `Cmd+Shift+C` (or `cs` in a shell) lists the
+  sessions under `${CLAUDE_CONFIG_DIR:-~/.claude}/projects` newest first
+  (date, project, branch, first prompt) with fzf; the preview shows the cwd,
+  session id and first three prompts. Enter opens a new Kitty tab in the
+  session's directory running `claude --resume <id>`; without Kitty remote
+  control it resumes in the current window. A session whose directory is gone
+  is marked `[cwd missing]`. Needs `fzf` (`--with-tools`) and `python3`.
+  `install.sh` links `bin/kitty-run` and `bin/claude-sessions` into
+  `~/.local/bin`; `kitty-run` shows a hint instead of a vanishing window when
+  a tool is missing. Adapted from ideas in DenoBY/familiar, not a copy.
+- **Copy a reference**: `Cmd+Shift+E` highlights every `path:line` match on
+  screen; press its hint letter and `@path#Lline` (for example
+  `@src/app.rb#L42`) lands on the clipboard, ready to paste into Claude Code.
 - **gitui**: `gu` in any shell runs `gitui --watcher`; config lives in
   `~/.config/gitui/` and needs nothing from this repo.
 - **delta**: `git/gitconfig` sets delta as the git pager (line numbers,
@@ -191,7 +207,8 @@ shellcheck install.sh
 | `tests/install.zsh` | installer in a throwaway HOME: dry-run, idempotency, backup, uninstall |
 | `tests/iterm2.zsh` | `iterm2/profile.json` is valid, path-free, uses the MesloLGS font |
 | `tests/prompt.zsh` | p10k loads when installed, robbyrussell fallback, instant prompt first |
-| `tests/kitty.zsh` | kitty config: font, splits layout, gitui hotkeys, theme, session |
+| `tests/kitty.zsh` | kitty config: font, splits layout, gitui/overlay/session/reference hotkeys, theme |
+| `tests/claude_sessions.zsh` | `bin/claude-sessions` list/resolve/preview on fixtures; `kitty-run` guard |
 | `tests/git.zsh` | gitconfig keys; include added once and removed on uninstall; kitty link |
 | `tests/docs.zsh` | this README has the required sections and real paths |
 

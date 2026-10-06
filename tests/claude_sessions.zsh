@@ -1,0 +1,76 @@
+# bin/claude-sessions: list/resolve against fixture JSONL files only.
+# Never reads the real ~/.claude.
+source "${0:A:h}/_lib.zsh"
+
+require_files "$REPO"/bin/{claude-sessions,kitty-run}
+cs="$REPO/bin/claude-sessions"
+
+for f in "$REPO"/bin/*(.N); do
+  if out=$(zsh -n "$f" 2>&1); then pass "syntax ${f:t}"; else fail "syntax ${f:t}" "$out"; fi
+done
+
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/claude-sessions.XXXXXX") || exit 1
+tmp=${tmp:A}
+trap 'rm -rf "$tmp"' EXIT
+root="$tmp/cfg/projects"
+mkdir -p "$root/-proj-alpha" "$root/-proj-beta" "$tmp/alpha" "$tmp/beta"
+
+# 1: first user line is a caveat wrapper, the real prompt comes second.
+{
+  print -r -- '{"type":"summary","summary":"x"}'
+  print -r -- '{"type":"user","sessionId":"sess-caveat","cwd":"'$tmp'/alpha","gitBranch":"main","timestamp":"2025-01-01T00:00:00Z","message":{"role":"user","content":"<local-command-caveat>ignore me</local-command-caveat>"}}'
+  print -r -- '{"type":"user","sessionId":"sess-caveat","cwd":"'$tmp'/alpha","gitBranch":"main","timestamp":"2025-01-01T00:00:01Z","message":{"role":"user","content":"fix the login bug"}}'
+  print -r -- '{"type":"user","sessionId":"sess-caveat","cwd":"'$tmp'/alpha","gitBranch":"main","message":{"role":"user","content":"second prompt"}}'
+} > "$root/-proj-alpha/sess-caveat.jsonl"
+# 2: array content with text blocks.
+{
+  print -r -- '{"type":"user","sessionId":"sess-array","cwd":"'$tmp'/beta","gitBranch":"feat/x","message":{"role":"user","content":[{"type":"text","text":"refactor the parser"}]}}'
+} > "$root/-proj-beta/sess-array.jsonl"
+# 3: cwd that does not exist.
+{
+  print -r -- '{"type":"user","sessionId":"sess-dead","cwd":"'$tmp'/gone","gitBranch":"dev","message":{"role":"user","content":"old work"}}'
+} > "$root/-proj-beta/sess-dead.jsonl"
+
+stamp() { touch -t "$1$2$3$4$5" "$6"; }   # year month day hour minute file
+stamp 2024 01 01 10 00 "$root/-proj-alpha/sess-caveat.jsonl"
+stamp 2024 03 15 12 30 "$root/-proj-beta/sess-array.jsonl"
+stamp 2024 02 02 09 00 "$root/-proj-beta/sess-dead.jsonl"
+
+run() { env -i HOME="$tmp/nohome" PATH="/usr/bin:/bin" CLAUDE_CONFIG_DIR="$tmp/cfg" zsh -f "$cs" "$@"; }
+
+out=$(run --list 2>&1); rc=$?
+(( rc == 0 )) && pass "--list exits 0" || fail "--list exits 0" "rc=$rc $out"
+rows=(${(f)out})
+(( ${#rows} == 3 )) && pass "--list prints three rows" || fail "--list prints three rows" "${#rows}: $out"
+
+ids=(${(f)"$(print -rl -- $rows | awk -F'\t' '{print $2}')"})
+[[ ${ids[*]} == "sess-array sess-dead sess-caveat" ]] && pass "rows are ordered newest first by mtime" || fail "rows are ordered newest first by mtime" "${ids[*]}"
+
+[[ $rows[1] == "2024-03-15 12:30  beta  feat/x  refactor the parser"* ]] && pass "array content row is formatted" || fail "array content row is formatted" "$rows[1]"
+[[ $rows[3] == *"fix the login bug"* && $rows[3] != *"local-command-caveat"* ]] && pass "caveat wrapper line is skipped" || fail "caveat wrapper line is skipped" "$rows[3]"
+[[ $rows[2] == *"[cwd missing]"* && $rows[1] != *"[cwd missing]"* && $rows[3] != *"[cwd missing]"* ]] && pass "only the dead-cwd row is marked" || fail "only the dead-cwd row is marked" "$rows[2]"
+
+res=$(run --resolve sess-caveat 2>&1); rc=$?
+[[ $res == "$tmp/alpha"$'\t'"sess-caveat" && $rc == 0 ]] && pass "--resolve prints cwd and id" || fail "--resolve prints cwd and id" "rc=$rc $res"
+run --resolve nope >/dev/null 2>&1 && fail "--resolve fails for an unknown id" || pass "--resolve fails for an unknown id"
+
+prev=$(run --preview sess-caveat 2>&1)
+[[ $prev == *"$tmp/alpha"* && $prev == *sess-caveat* && $prev == *"fix the login bug"* && $prev == *"second prompt"* ]] && pass "--preview shows cwd, id and first prompts" || fail "--preview shows cwd, id and first prompts" "$prev"
+
+# Empty config dir: no rows, still exit 0.
+mkdir -p "$tmp/empty/projects"
+out=$(env -i HOME="$tmp/nohome" PATH="/usr/bin:/bin" CLAUDE_CONFIG_DIR="$tmp/empty" zsh -f "$cs" --list 2>&1); rc=$?
+(( rc == 0 )) && [[ -z $out ]] && pass "empty config dir lists nothing" || fail "empty config dir lists nothing" "rc=$rc $out"
+
+# kitty-run guard: missing command prints the hint and exits non-zero without waiting.
+out=$(env -i HOME="$tmp/nohome" PATH="/usr/bin:/bin" zsh -f "$REPO/bin/kitty-run" definitely-not-a-tool-xyz </dev/null 2>&1); rc=$?
+[[ $out == *"definitely-not-a-tool-xyz is not installed"*"./install.sh --with-tools"* && $rc != 0 ]] && pass "kitty-run explains a missing tool" || fail "kitty-run explains a missing tool" "rc=$rc $out"
+out=$(env -i HOME="$tmp/nohome" PATH="/usr/bin:/bin" zsh -f "$REPO/bin/kitty-run" echo hello </dev/null 2>&1)
+[[ $out == hello ]] && pass "kitty-run runs an installed command" || fail "kitty-run runs an installed command" "$out"
+mkdir -p "$tmp/notgit" "$tmp/fakebin"
+print -r -- '#!/bin/sh
+echo gitui-ran' > "$tmp/fakebin/gitui"; chmod +x "$tmp/fakebin/gitui"
+out=$(cd "$tmp/notgit" && env -i HOME="$tmp/nohome" PATH="$tmp/fakebin:/usr/bin:/bin" GIT_CEILING_DIRECTORIES="$tmp" zsh -f "$REPO/bin/kitty-run" gitui --watcher </dev/null 2>&1); rc=$?
+[[ $out == *"not inside a git"* && $out != *gitui-ran* && $rc != 0 ]] && pass "kitty-run hints when gitui runs outside a git work tree" || fail "kitty-run hints when gitui runs outside a git work tree" "rc=$rc $out"
+
+finish
