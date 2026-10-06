@@ -221,3 +221,8 @@ Run `./install.sh` on the real HOME (then `./install.sh --with-tools`), fill `zs
 - `git config core.pager` resolves to `delta` through the include.
 - Homebrew printed a pre-existing "untrusted taps" warning (anomalyco, cloudflare, ngrok, shopify) unrelated to this repo; nothing from those taps was requested.
 - Pending manual checks in a real Kitty window: p10k rendering with MesloLGS NF, `Cmd+G`, `Cmd+Shift+R/C/E`, `Cmd+Alt+S` save → restart restore; iTerm2 font switch to MesloLGS NF.
+
+## Native review (RDD) evidence — KEYS.md + startup test (`c7f94d8`, `cd8086f`)
+- Base `91be547`, tier high (shell in tests/startup.zsh), 133 lines. Consent **granted**. Lineage `review-42b1cdfb86de6ff5`, **approved without correction**, acknowledged. Boundary → `cd8086f`.
+- Context: installing p10k (step 2) turned the host-dependent assertion red (R3-002 from the Kitty review); fixed by accepting the p10k branch.
+- Advisory (T6): R2-001/R3-001 the p10k probe checks only `functions[p10k]`, not that `ZSH_THEME` is empty as the comment claims; R2-002 variable `theme` holds a sentinel; R2-003 README headline still says ~0.13 s while measured figures are 0.24 s (robbyrussell) / 0.28–0.33 s (p10k) on the real login path — update the README number; R3-002 each host exercises only one branch of the disjunction.
