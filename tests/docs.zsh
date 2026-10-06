@@ -16,4 +16,13 @@ for p in ${(u)${(f)"$(grep -oE '`(zsh|tests|iterm2|backup)/[A-Za-z0-9_.-]+`' "$r
 done
 (( ${#missing} == 0 )) && pass "paths named in README exist" || fail "paths named in README exist" "${missing[*]}"
 
+# Spanish help guides: both exist, both explain how to change widths, README and KEYS.md link them.
+for g in gitui neovim; do
+  require_files "$REPO/docs/$g.md"
+  grep -Eq '^#{2,3} .*Ancho' "$REPO/docs/$g.md" && pass "docs/$g.md has an Ancho section" || fail "docs/$g.md has an Ancho section"
+  grep -Fq "docs/$g.md" "$readme" && pass "README links docs/$g.md" || fail "README links docs/$g.md"
+  grep -Fq "docs/$g.md" "$REPO/KEYS.md" && pass "KEYS.md links docs/$g.md" || fail "KEYS.md links docs/$g.md"
+done
+grep -Fq 'start_resizing_window' "$REPO/KEYS.md" && pass "KEYS.md documents start_resizing_window" || fail "KEYS.md documents start_resizing_window"
+
 finish

@@ -1,0 +1,113 @@
+# Guía de Neovim (LazyVim)
+
+## Qué es LazyVim y cómo está instalado aquí
+
+[LazyVim](https://www.lazyvim.org) es una configuración de Neovim ya armada: plugins, atajos y
+un menú de ayuda (which-key) listos para usar. Aquí se instala así:
+
+- El directorio `nvim/` de este repo se enlaza en `~/.config/nvim` (lo hace `install.sh`).
+- `nvim/lazy-lock.json` fija la versión exacta de cada plugin; `:Lazy` los actualiza y el
+  archivo cambia con ellos.
+- Los lenguajes se activan como *extras* en `nvim/lazyvim.json` (ruby, typescript, python,
+  json, yaml, docker, markdown). `:LazyExtras` los gestiona y reescribe ese archivo.
+- Treesitter (resaltado de sintaxis) lista sus parsers en `nvim/lua/plugins/treesitter.lua`.
+- Los servidores LSP y herramientas se instalan con Mason (`:Mason`).
+- El tema es Catppuccin Mocha (`nvim/lua/plugins/ui.lua`), igual que Kitty.
+
+## Primeros pasos
+
+| Tecla | Acción |
+|---|---|
+| `i` / `Esc` | Entrar a modo insertar (escribir) / volver a modo normal |
+| `v` | Modo visual (seleccionar) |
+| `:w` / `Ctrl+s` | Guardar |
+| `:q` | Salir |
+| `:wq` | Guardar y salir |
+| `:q!` | Salir sin guardar |
+| `u` / `Ctrl+r` | Deshacer / rehacer |
+| `y` / `p` / `d` | Copiar / pegar / cortar (`yy`, `dd` actúan sobre la línea) |
+
+Neovim arranca en **modo normal**: las letras son comandos, no texto. Si algo raro pasa,
+`Esc` y vuelves a un estado conocido.
+
+## Teclas de LazyVim
+
+Lista oficial: https://www.lazyvim.org/keymaps. La tecla líder es `Espacio`; pulsarla y
+esperar muestra el menú which-key.
+
+| Teclas | Acción |
+|---|---|
+| `Espacio` (esperar) | Menú de atajos (which-key) |
+| `Espacio e` / `Espacio E` | Explorador de archivos (raíz del proyecto / directorio actual) |
+| `Espacio Espacio` / `Espacio f f` | Buscar archivos |
+| `Espacio /` / `Espacio s g` | Buscar texto en el proyecto (grep) |
+| `Shift+h` / `Shift+l` | Buffer anterior / siguiente |
+| `Espacio b d` | Cerrar el buffer actual |
+| `Ctrl+s` | Guardar |
+| `Espacio q q` | Salir de todo |
+| `Espacio -` / `Espacio \|` | Dividir hacia abajo / hacia la derecha |
+| `Ctrl+h` `j` `k` `l` | Moverse entre paneles |
+| `Ctrl+↑` `↓` `←` `→` | **Redimensionar** el panel (ver la sección siguiente) |
+| `Espacio w d` | Cerrar el panel |
+| `g d` | Ir a la definición |
+| `g r` | Ver referencias |
+| `K` | Documentación (hover) del símbolo |
+| `Espacio c a` | Acciones de código |
+| `Espacio c r` | Renombrar símbolo |
+| `Espacio c f` | Formatear |
+| `]d` / `[d` | Siguiente / anterior diagnóstico |
+| `Espacio x x` | Lista de diagnósticos (Trouble) |
+| `Ctrl+/` | Terminal flotante |
+| `Espacio l` | Lazy (gestor de plugins) |
+
+Comandos: `:LazyExtras` (activar extras), `:LazyHealth` (diagnóstico de la instalación),
+`:Mason` (servidores LSP), `:TSInstall <lenguaje>` (instalar un parser de Treesitter).
+
+**Git:** `Espacio g g` abre gitui solo si se activa el extra `lazyvim.plugins.extras.util.gitui`;
+no está activado aquí y lazygit tampoco está instalado. Para git usa gitui: `gu` o
+`Cmd+Shift+R` en Kitty (ver `docs/gitui.md`).
+
+## Ancho del explorador y de los paneles
+
+### Paneles
+
+Los paneles de Neovim son ventanas normales y se redimensionan con `Ctrl+←` / `Ctrl+→`
+(más estrecho / más ancho) y `Ctrl+↑` / `Ctrl+↓` (más bajo / más alto). Eso incluye la barra
+lateral del explorador: es una ventana de Neovim más, así que con el foco en ella
+`Ctrl+←/→` también la redimensiona (mientras tanto el ancho solo dura esa sesión).
+
+### Explorador: qué explorador es y cómo fijar su ancho
+
+Este config usa el explorador de **snacks.nvim**, no neo-tree: `nvim/lazy-lock.json` incluye
+`snacks.nvim` y no incluye `neo-tree.nvim`, y `nvim/lazyvim.json` no activa el extra de
+neo-tree. (LazyVim 14 y posteriores traen el explorador de snacks por defecto, que es el que
+abre `Espacio e`.)
+
+El explorador es un *picker* de snacks con el preset de layout `sidebar`, cuya definición es
+(https://github.com/folke/snacks.nvim/blob/main/docs/picker.md):
+
+```lua
+layout = { backdrop = false, width = 40, min_width = 40, height = 0, position = "left", ... }
+```
+
+El ancho por defecto es 40 columnas. Se cambia en `nvim/lua/plugins/explorer.lua`
+(opciones en `opts.picker.sources.explorer.layout`; ver
+https://github.com/folke/snacks.nvim/blob/main/docs/explorer.md):
+
+```lua
+explorer = {
+  layout = {
+    layout = {
+      width = 40,
+      min_width = 40,
+    },
+  },
+},
+```
+
+Cambia **los dos números**: `min_width` es un mínimo, y un `width` menor que él no tiene
+efecto. Para poner el explorador a la derecha, descomenta la línea `position = "right"` de
+ese mismo archivo. Reinicia Neovim para aplicar el cambio.
+
+Si algún día se activa el extra de neo-tree, la opción equivalente es
+`window = { width = N }` en su configuración.

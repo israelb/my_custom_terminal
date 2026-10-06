@@ -7,6 +7,8 @@ Startup: about 0.13 s on the author's machine, down from about 1.1 s for the
 original single-file `.zshrc` (see [Tests](#tests) to measure yours).
 
 See [KEYS.md](KEYS.md) for the keyboard cheat sheet (Kitty, gitui, fzf, Claude Code, aliases) — written in Spanish at the owner's request.
+See [docs/gitui.md](docs/gitui.md) for the gitui guide (tabs, review flow, why its panes cannot be resized) — in Spanish.
+See [docs/neovim.md](docs/neovim.md) for the Neovim/LazyVim guide (keys, panel and explorer width) — in Spanish.
 
 ## Structure
 
@@ -25,6 +27,7 @@ zsh/
 kitty/              Kitty config, theme, startup session (linked to ~/.config/kitty)
 git/gitconfig       delta pager settings, included from ~/.gitconfig
 nvim/               Neovim config: LazyVim starter plus extras (linked to ~/.config/nvim)
+docs/               Spanish help guides for gitui and Neovim/LazyVim
 iterm2/             how to move iTerm2 settings + a default profile as JSON
 backup/             masked snapshots of the ORIGINAL config (see backup/MASKED.md)
 tests/              zsh test scripts and tests/run.sh

@@ -4,6 +4,8 @@ Todos los atajos de esta guía provienen de este repositorio (`kitty/kitty.conf`
 `zsh/aliases.zsh`, `zsh/functions.zsh`) o de las teclas por defecto de las herramientas que
 instala. En macOS, `Alt` es la tecla Option.
 
+Guías detalladas: [docs/gitui.md](docs/gitui.md), [docs/neovim.md](docs/neovim.md).
+
 ## Kitty
 
 ### Pestañas
@@ -25,7 +27,8 @@ instala. En macOS, `Alt` es la tecla Option.
 | `Cmd+Alt+←` / `→` / `↑` / `↓` | Enfocar el panel en esa dirección |
 | `Cmd+]` / `Cmd+[` | Panel siguiente / anterior, cíclico (por defecto de Kitty) |
 | `Cmd+Shift+Enter` | Alternar el layout `stack`: amplía el panel enfocado a pantalla completa; otra vez para volver a los paneles |
-| Clic | Enfocar un panel con el ratón |
+| `Cmd+Alt+R` o `Cmd+R` (`start_resizing_window`) | Redimensionar el panel enfocado de forma interactiva: `W` más ancho, `N` más estrecho, `T` más alto, `S` más bajo, `R` restablecer, `Esc` o `Q` para salir; con `Ctrl` pulsado el paso es doble. `Cmd+R` y `Ctrl+Shift+R` son las teclas por defecto de Kitty; `Cmd+Alt+R` es la tecla extra de este repo (`Cmd+Shift+R` es el overlay de revisión). Alternativa rápida: `Cmd+Shift+Enter` (zoom) |
+| Clic y arrastrar | Enfocar un panel con el ratón; arrastrar el borde entre paneles lo redimensiona |
 
 ### Ayudantes de git y Claude Code
 
@@ -55,14 +58,14 @@ El panel de vista previa muestra el directorio, el id de la sesión y los tres p
 
 | Teclas | Acción |
 |---|---|
-| `?` | Ayuda contextual: la lista completa para la pantalla actual |
+| `h` | Ayuda contextual: la lista completa para la pantalla actual |
 | `1` … `5` | Pestañas: Status, Log, Files, Stashing, Stashes |
 | `Tab` / `Shift+Tab` | Moverse entre los paneles de una pestaña (p. ej. sin stage ↔ con stage ↔ diff) |
-| `↑` / `↓` o `j` / `k` | Mover; `PageUp` / `PageDown` desplazan el diff |
+| `↑` / `↓` | Mover (`h j k l` no vienen activados); `PageUp` / `PageDown` desplazan el diff |
 | `Enter` | Añadir / quitar del stage el archivo seleccionado (o el *hunk*, dentro del diff) |
-| `c` | Commit (escribe el mensaje, `Enter` para confirmar) |
-| `d` | Descartar el cambio seleccionado (pide confirmación) |
-| `D` | Descartar **todos** los cambios sin stage (pide confirmación) |
+| `c` | Abrir el cuadro de commit (escribe el mensaje y confirma con `Ctrl+D`) |
+| `Shift+D` | Descartar el archivo seleccionado (pide confirmación) |
+| `d` | Descartar las líneas seleccionadas (solo dentro del diff) |
 | `e` | Abrir el archivo seleccionado en `$EDITOR` (Neovim); al salir de él (`:q`) vuelves a gitui |
 | `q` | Salir (cierra el panel o el overlay) |
 

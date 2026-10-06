@@ -3,7 +3,7 @@ source "${0:A:h}/_lib.zsh"
 
 require_files "$REPO"/nvim/{init.lua,lazyvim.json}
 require_files "$REPO"/nvim/lua/config/{lazy,options,keymaps,autocmds}.lua
-require_files "$REPO/nvim/lua/plugins/treesitter.lua"
+require_files "$REPO"/nvim/lua/plugins/{treesitter,explorer}.lua
 
 # Every Lua file must compile. loadfile only compiles: no plugin is loaded or downloaded.
 nvim_bin=$(command -v nvim || true)
@@ -43,6 +43,12 @@ dq='"'
 for lang in ruby typescript tsx javascript python bash yaml json dockerfile lua markdown markdown_inline; do
   grep -Fq "$dq$lang$dq" "$ts" && pass "treesitter lists $lang" || fail "treesitter lists $lang"
 done
+
+# The snacks explorer sidebar width is exposed as a visible option (width + min_width).
+ex="$REPO/nvim/lua/plugins/explorer.lua"
+grep -Eq '^ *width = [0-9]+,' "$ex" && grep -Eq '^ *min_width = [0-9]+,' "$ex" \
+  && pass "explorer.lua exposes width and min_width" || fail "explorer.lua exposes width and min_width"
+grep -Fq 'sources' "$ex" && grep -Fq 'explorer' "$ex" && pass "explorer.lua targets picker.sources.explorer" || fail "explorer.lua targets picker.sources.explorer"
 
 # We use gitui, not lazygit: the installer must not require it.
 grep -qi lazygit "$REPO/install.sh" && fail "install.sh does not require lazygit" || pass "install.sh does not require lazygit"
