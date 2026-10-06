@@ -39,8 +39,9 @@ fi
 
 # Treesitter parsers (syntax highlighting) for the languages used day to day.
 ts="$REPO/nvim/lua/plugins/treesitter.lua"
+dq='"'
 for lang in ruby typescript tsx javascript python bash yaml json dockerfile lua markdown markdown_inline; do
-  grep -Eq "\"$lang\"" "$ts" && pass "treesitter lists $lang" || fail "treesitter lists $lang"
+  grep -Fq "$dq$lang$dq" "$ts" && pass "treesitter lists $lang" || fail "treesitter lists $lang"
 done
 
 # We use gitui, not lazygit: the installer must not require it.
