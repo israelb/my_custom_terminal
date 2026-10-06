@@ -264,3 +264,8 @@ Run `./install.sh` on the real HOME (then `./install.sh --with-tools`), fill `zs
   - WARNING R4-001/R3-002 `install.sh:164` headless `Lazy! sync` can **hang** without network: the vendored bootstrap prints "Press any key to exit" and waits. Add a timeout / `</dev/null` guard or skip when offline.
   - SUGGESTION R1-001 plugins unpinned (`version = false`, no `lazy-lock.json` committed) → commit `nvim/lazy-lock.json` after the first sync so installs are reproducible.
   - WARNING R2-001 usage() sed range drifted again (2,13); WARNING R3-001 the Lua compile test may pass on a failing file (`-c` error then `-c q`); R4-002 `+qa` masks per-plugin failures (exit 0); R2-002 "vendored unchanged" header is inaccurate; R2-003 lazygit test matches any mention; R2-004 parser list kept in three places; R3-003 real-run branches of `sync_nvim_plugins` untested; R3-004 nvim dir backup/restore untested.
+
+## Installation evidence — T11 on the real HOME (2026-10-06)
+- `./install.sh`: linked `~/.config/nvim` → `nvim/`. `./install.sh --with-tools`: installed `fd`, `ripgrep`, `tree-sitter-cli`; headless `Lazy! sync` fetched 36 plugins; `nvim/lazy-lock.json` committed (`9bc3123`).
+- Gap found: the headless sync exits before the async jobs finish — Treesitter parsers (0 installed) and Mason tools (`erb-lint`, `hadolint` aborted). Parsers then installed with a waiting headless call (`require("nvim-treesitter").install(langs):wait()`): **30/30**. Mason completed with a second waiting call (see below).
+- T6 follow-up (R4-001/R3-002 class): make `sync_nvim_plugins` in `install.sh` wait for Treesitter and Mason (the two Lua snippets used here) and add a timeout / `</dev/null` guard.
