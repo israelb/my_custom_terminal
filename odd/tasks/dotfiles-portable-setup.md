@@ -228,3 +228,8 @@ Run `./install.sh` on the real HOME (then `./install.sh --with-tools`), fill `zs
 - Advisory (T6): R2-001/R3-001 the p10k probe checks only `functions[p10k]`, not that `ZSH_THEME` is empty as the comment claims; R2-002 variable `theme` holds a sentinel; R2-003 README headline still says ~0.13 s while measured figures are 0.24 s (robbyrussell) / 0.28–0.33 s (p10k) on the real login path — update the README number; R3-002 each host exercises only one branch of the disjunction.
 
 - `9d4be29` docs: KEYS.md translated to Spanish at the owner's request. RDD assess (base `cd8086f`): **passive**, no review due; boundary advances to `9d4be29`.
+
+## gitui theme fix (`8822ab6`) — review evidence
+- Trigger: user screenshot, gitui command bar unreadable (White/DarkGray on ANSI Blue = Catppuccin #89b4fa). Fix: `gitui/theme.ron` patch (cmdbar_bg/command_fg/disabled_fg/selection_*/selected_tab), `install.sh` links `~/.config/gitui` → `gitui/`; RED→GREEN (`tests/gitui.zsh`, install/git assertions). Applied on the real HOME (empty old dir backed up to `~/.dotfiles-backup-20261006-113914`).
+- RDD base `9d4be29`, tier high (install.sh), consent granted, lineage `review-079a4ce33e865c5e`, **approved without correction**, acknowledged. Boundary → `8822ab6`.
+- Advisory (T6): WARNING R4-001/R3-004 `link_dir` replaces a whole existing `~/.config/gitui` (user key bindings would be shadowed) — consider linking only `theme.ron`; WARNING R3-001 test greps field names only, no proof gitui accepts the RON; R2-001/R3-005 README/test omit `selected_tab`; R2-002/R3-002 negated grep passes on a missing file; R3-003 `--uninstall` gitui path untested.
