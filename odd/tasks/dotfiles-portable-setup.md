@@ -110,9 +110,6 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
 - Fonts: `https://github.com/romkatv/powerlevel10k-media/raw/master/<name>.ttf` (spaces as %20). Theme path from `brew info powerlevel10k` caveats: `/opt/homebrew/share/powerlevel10k/powerlevel10k.zsh-theme`. Nothing installed on this machine; `p10k configure` not run.
 - Not verified here: real p10k rendering (the theme is absent), `p10k.zsh` is hand-written from p10k-lean parameter names.
 
-## Next step
-All tasks T1-T5 done and committed on `main`. Remaining user decisions: run `./install.sh` against the real HOME (not done here), create `zsh/local.zsh` with real values (AWS_ACCOUNT_ID etc.), and decide whether to enable starship/fzf/zoxide/eza in tools.zsh.
-
 ## Native review (RDD) evidence
 - Assessment on base `c8b7896`, committed-only: tier **high** (install.sh exec mode / process / shell). `review_due=true`.
 - Lineage `review-5557b1cc88713e59`, 4 lenses (risk, resilience, readability, reliability), consent **granted** by user.
@@ -127,3 +124,17 @@ All tasks T1-T5 done and committed on `main`. Remaining user decisions: run `./i
 - Advisory (informational, non-blocking; claims not retained after acknowledgement — re-inspect the locations when picking them up), add to T6:
   - WARNING R2-001 `zsh/tools.zsh:59-61`; WARNING R3-001 `zsh/tools.zsh:54`
   - SUGGESTION R1-001 `zsh/tools.zsh:51-53`; R2-002 `zsh/tools.zsh:51`; R2-003 `README.md:101-102`; R2-004 `odd/tasks/dotfiles-portable-setup.md:54`; R3-002 `zsh/tools.zsh:51`; R3-003 `zsh/tools.zsh:60`; R4-001 `zsh/tools.zsh:47-56`
+
+## Native review (RDD) evidence — Powerlevel10k (`a6fac52`, `8451461`)
+- Assessment base `9f74fbb`, committed-only: tier **high** (install.sh process/shell), 297 lines. Consent **granted**.
+- Lineage `review-04582c81a8cc8f0d`, 4 lenses, **approved without correction**, acknowledged. Reviewed boundary advanced to `8451461`.
+- Parent spot-check caught a red suite the writer had reported green (secrets self-guard false positive on `tests/prompt.zsh`); fixed in `8451461` before review.
+- Advisory (informational, non-blocking) — add to T6:
+  - WARNING R4-001 `install.sh:104` — font `curl -fsSL` has no `--connect-timeout/--max-time/--retry`; a stalled connection blocks silently.
+  - WARNING R2-001 `zsh/zshrc:4-5` — `POWERLEVEL9K_INSTANT_PROMPT` owned by three files with contradictory comments (zshrc says harmless; tools.zsh unsets it because omz update check costs +0.4 s).
+  - WARNING R3-001 `zsh/zshrc:6-8` — instant-prompt cache sourced even when the theme is no longer installed (stale cache after `brew uninstall powerlevel10k`).
+  - WARNING R3-002 `tests/prompt.zsh:25` — loader stderr redirected to a file that is never inspected; errors while sourcing pass silently.
+  - SUGGESTION R1-001 fonts downloaded from a mutable branch ref without checksum; R4-002 `--uninstall` does not remove downloaded fonts/brew formulae; R4-003 same stale-cache theme as R3-001; R4-004 `node_version` with lazy nvm (segment hidden until nvm loads — no-op, documented behavior); R2-002/R3-003 hard-coded `/opt/homebrew` fallback silently skips p10k on Intel/Linuxbrew when `HOMEBREW_PREFIX` is unset; R2-003 theme readability checked twice; R2-004 test C name overstates (ignores `typeset` lines); R2-005 "Next step" still mentions starship; R3-004 non-dry-run font download path untested.
+
+## Next step
+Run `./install.sh` (then `./install.sh --with-tools` for p10k, fonts, fzf, zoxide, eza) when the user decides; fill `zsh/local.zsh`; then pick up T6.
