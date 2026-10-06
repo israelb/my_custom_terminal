@@ -214,3 +214,10 @@ Run `./install.sh` on the real HOME (then `./install.sh --with-tools`), fill `zs
 - `git config --global include.path` → `git/gitconfig` (identity untouched). `zsh/local.zsh` created from the example (placeholders only, 0 exports).
 - Fresh interactive shell: theme robbyrussell (p10k not installed yet), `nvm` is the lazy function, `gu`/`cs` aliases present, PATH 28 entries, **0 duplicates** (was 39 / 10). Startup 0.24 s median (baseline 1.08 s); the 0.14 s test figure excludes brew shellenv + rbenv on the login path.
 - Pending: step 2 `./install.sh --with-tools`; fill `zsh/local.zsh` (`AWS_ACCOUNT_ID`, optional GEMINI/Postman); open a new terminal.
+
+## Installation evidence — step 2 (`./install.sh --with-tools`, 2026-10-06)
+- Installed: gitui, git-delta, fzf, zoxide, eza, powerlevel10k (theme at `/opt/homebrew/share/powerlevel10k/`), cask kitty 0.49.2 (`/Applications/kitty.app`, `kitty`/`kitten` on PATH via brew), 4 MesloLGS NF fonts in `~/Library/Fonts`.
+- Fresh login+interactive shell: `ZSH_THEME=""`, `p10k` function loaded, `POWERLEVEL9K_CONFIG_FILE` → repo `zsh/p10k.zsh`, instant prompt `quiet`. Startup 0.28–0.33 s with p10k (baseline 1.08 s).
+- `git config core.pager` resolves to `delta` through the include.
+- Homebrew printed a pre-existing "untrusted taps" warning (anomalyco, cloudflare, ngrok, shopify) unrelated to this repo; nothing from those taps was requested.
+- Pending manual checks in a real Kitty window: p10k rendering with MesloLGS NF, `Cmd+G`, `Cmd+Shift+R/C/E`, `Cmd+Alt+S` save → restart restore; iTerm2 font switch to MesloLGS NF.
