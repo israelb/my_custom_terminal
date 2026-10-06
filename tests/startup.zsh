@@ -38,10 +38,12 @@ median=${new[2]}
 print -r -- "  new config runs (s): $(fmt $new)  median=$(fmt $median)  budget=$BUDGET"
 
 # Guard against a vacuous pass: the config must really have loaded.
-theme=$(env ZDOTDIR="$tmp/new" XDG_CACHE_HOME="$tmp/cache" HISTFILE="$tmp/hist" zsh -i -c 'print -r -- $ZSH_THEME' 2>/dev/null | tail -1)
+# Either the robbyrussell fallback (no p10k on this host) or an empty ZSH_THEME with
+# the p10k function loaded (p10k installed): both prove the config ran. Anything else fails.
+theme=$(env ZDOTDIR="$tmp/new" XDG_CACHE_HOME="$tmp/cache" HISTFILE="$tmp/hist" zsh -i -c 'if (( $+functions[p10k] )); then print -r -- "p10k"; else print -r -- "$ZSH_THEME"; fi' 2>/dev/null | tail -1)
 loaded=$(env ZDOTDIR="$tmp/new" XDG_CACHE_HOME="$tmp/cache" HISTFILE="$tmp/hist" zsh -i -c 'alias be >/dev/null && alias gst >/dev/null && (( $+functions[nvm] )) && print ok' 2>/dev/null | tail -1)
 [[ $loaded == ok ]] && pass "oh-my-zsh plugins and lazy nvm are active" || fail "oh-my-zsh plugins and lazy nvm are active"
-[[ $theme == robbyrussell ]] && pass "config loads (ZSH_THEME=robbyrussell)" || fail "config loads" "ZSH_THEME='$theme'"
+[[ $theme == robbyrussell || $theme == p10k ]] && pass "config loads (theme=$theme)" || fail "config loads" "theme='$theme'"
 
 if [[ -e $tmp/old/.zshrc ]]; then
   old=("${(@f)$(time_runs "$tmp/old")}")
