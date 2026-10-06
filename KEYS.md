@@ -1,99 +1,99 @@
-# Keyboard cheat sheet
+# Guía rápida de teclas
 
-Every shortcut below comes from this repository (`kitty/kitty.conf`, `zsh/aliases.zsh`,
-`zsh/functions.zsh`) or from the default bindings of the tools it installs. On macOS,
-`Alt` is the Option key.
+Todos los atajos de esta guía provienen de este repositorio (`kitty/kitty.conf`,
+`zsh/aliases.zsh`, `zsh/functions.zsh`) o de las teclas por defecto de las herramientas que
+instala. En macOS, `Alt` es la tecla Option.
 
 ## Kitty
 
-### Tabs
+### Pestañas
 
-| Keys | Action |
+| Teclas | Acción |
 |---|---|
-| `Cmd+T` | New tab in the current directory |
-| `Cmd+1` … `Cmd+9` | Jump to tab 1–9 |
-| `Cmd+Shift+]` / `Cmd+Shift+[` | Next / previous tab (Kitty default) |
-| `Cmd+W` | Close the current window or tab (Kitty default) |
-| `Cmd+Alt+S` | Save the open tabs as a session file. Type `default.conf` at the prompt so they are restored at the next start |
+| `Cmd+T` | Nueva pestaña en el directorio actual |
+| `Cmd+1` … `Cmd+9` | Ir a la pestaña 1–9 |
+| `Cmd+Shift+]` / `Cmd+Shift+[` | Pestaña siguiente / anterior (por defecto de Kitty) |
+| `Cmd+W` | Cerrar la ventana o pestaña actual (por defecto de Kitty) |
+| `Cmd+Alt+S` | Guardar las pestañas abiertas como sesión. Escribe `default.conf` cuando lo pida para que se restauren al siguiente arranque |
 
-### Splits
+### Paneles
 
-| Keys | Action |
+| Teclas | Acción |
 |---|---|
-| `Cmd+D` | Split vertically (new pane on the right, same directory) |
-| `Cmd+Shift+D` | Split horizontally (new pane below, same directory) |
-| `Cmd+Alt+←` / `→` / `↑` / `↓` | Focus the pane in that direction |
-| `Cmd+]` / `Cmd+[` | Next / previous pane, cyclic (Kitty default) |
-| `Cmd+Shift+Enter` | Toggle the `stack` layout: zoom the focused pane to full size, press again to restore the splits |
-| Click | Focus a pane with the mouse |
+| `Cmd+D` | Dividir en vertical (panel nuevo a la derecha, mismo directorio) |
+| `Cmd+Shift+D` | Dividir en horizontal (panel nuevo abajo, mismo directorio) |
+| `Cmd+Alt+←` / `→` / `↑` / `↓` | Enfocar el panel en esa dirección |
+| `Cmd+]` / `Cmd+[` | Panel siguiente / anterior, cíclico (por defecto de Kitty) |
+| `Cmd+Shift+Enter` | Alternar el layout `stack`: amplía el panel enfocado a pantalla completa; otra vez para volver a los paneles |
+| Clic | Enfocar un panel con el ratón |
 
-### Git and Claude Code helpers
+### Ayudantes de git y Claude Code
 
-| Keys | Action |
+| Teclas | Acción |
 |---|---|
-| `Cmd+G` | Open **gitui** in a right-hand pane, in the current project |
-| `Cmd+Shift+G` | New tab already split: shell on the left, gitui on the right |
-| `Cmd+Shift+R` | **Review overlay**: gitui full screen on top of your work; `q` returns exactly where you were |
-| `Cmd+Shift+C` | **Claude Code session picker** across all projects (see fzf keys below). `Enter` opens the session in a new tab in its project directory |
-| `Cmd+Shift+E` | Copy a `@path#L42` reference: Kitty highlights every `path:line` on screen, press the shown letter, paste into the Claude Code prompt |
+| `Cmd+G` | Abrir **gitui** en un panel a la derecha, en el proyecto actual |
+| `Cmd+Shift+G` | Nueva pestaña ya dividida: shell a la izquierda, gitui a la derecha |
+| `Cmd+Shift+R` | **Overlay de revisión**: gitui a pantalla completa sobre tu trabajo; `q` te devuelve exactamente donde estabas |
+| `Cmd+Shift+C` | **Selector de sesiones de Claude Code** de todos los proyectos (ver teclas de fzf más abajo). `Enter` abre la sesión en una pestaña nueva, en el directorio de su proyecto |
+| `Cmd+Shift+E` | Copiar una referencia `@ruta#L42`: Kitty resalta cada `ruta:línea` en pantalla, pulsa la letra mostrada y pégala en el prompt de Claude Code |
 
-If gitui or the picker is not installed, the pane shows a hint and waits for a key instead of
-vanishing (`bin/kitty-run`).
+Si gitui o el selector no están instalados, el panel muestra un aviso y espera una tecla en
+lugar de desaparecer (`bin/kitty-run`).
 
-## fzf (inside the session picker)
+## fzf (dentro del selector de sesiones)
 
-| Keys | Action |
+| Teclas | Acción |
 |---|---|
-| Type | Filter live by project, branch or words from the first prompt |
-| `↑` / `↓` (or `Ctrl+K` / `Ctrl+J`) | Move the cursor |
-| `Enter` | Open the selected session |
-| `Esc` or `Ctrl+C` | Close the picker without doing anything |
+| Escribir | Filtra en vivo por proyecto, rama o palabras del primer prompt |
+| `↑` / `↓` (o `Ctrl+K` / `Ctrl+J`) | Mover el cursor |
+| `Enter` | Abrir la sesión seleccionada |
+| `Esc` o `Ctrl+C` | Cerrar el selector sin hacer nada |
 
-The preview pane shows the directory, the session id and the first three prompts.
+El panel de vista previa muestra el directorio, el id de la sesión y los tres primeros prompts.
 
-## gitui (defaults)
+## gitui (teclas por defecto)
 
-| Keys | Action |
+| Teclas | Acción |
 |---|---|
-| `?` | Context help — the full list for the current screen |
-| `1` … `5` | Tabs: Status, Log, Files, Stashing, Stashes |
-| `Tab` / `Shift+Tab` | Move between the panels of a tab (e.g. unstaged ↔ staged ↔ diff) |
-| `↑` / `↓` or `j` / `k` | Move; `PageUp` / `PageDown` scroll the diff |
-| `Enter` | Stage / unstage the selected file (or hunk, in the diff) |
-| `c` | Commit (type the message, `Enter` to confirm) |
-| `d` | Discard the selected change (asks for confirmation) |
-| `D` | Discard **all** unstaged changes (asks for confirmation) |
-| `q` | Quit (closes the pane or overlay) |
+| `?` | Ayuda contextual: la lista completa para la pantalla actual |
+| `1` … `5` | Pestañas: Status, Log, Files, Stashing, Stashes |
+| `Tab` / `Shift+Tab` | Moverse entre los paneles de una pestaña (p. ej. sin stage ↔ con stage ↔ diff) |
+| `↑` / `↓` o `j` / `k` | Mover; `PageUp` / `PageDown` desplazan el diff |
+| `Enter` | Añadir / quitar del stage el archivo seleccionado (o el *hunk*, dentro del diff) |
+| `c` | Commit (escribe el mensaje, `Enter` para confirmar) |
+| `d` | Descartar el cambio seleccionado (pide confirmación) |
+| `D` | Descartar **todos** los cambios sin stage (pide confirmación) |
+| `q` | Salir (cierra el panel o el overlay) |
 
-gitui refreshes on its own when Claude Code writes files (`--watcher`).
+gitui se refresca solo cuando Claude Code escribe archivos (`--watcher`).
 
 ## Claude Code
 
-| Keys / command | Action |
+| Teclas / comando | Acción |
 |---|---|
-| `/exit`, `Ctrl+D`, or `Ctrl+C` twice | Leave the session (it stays saved; resume it later with `cs` or `Cmd+Shift+C`) |
-| `claude --resume <id>` | Resume a session by id (`cs` shows the ids) |
-| `Shift+Enter` | New line in the prompt (Kitty passes it through natively) |
+| `/exit`, `Ctrl+D` o `Ctrl+C` dos veces | Salir de la sesión (queda guardada; retómala luego con `cs` o `Cmd+Shift+C`) |
+| `claude --resume <id>` | Retomar una sesión por id (`cs` muestra los ids) |
+| `Shift+Enter` | Nueva línea en el prompt (Kitty lo transmite de forma nativa) |
 
-## Shell aliases and functions
+## Alias y funciones del shell
 
-| Command | Action |
+| Comando | Acción |
 |---|---|
-| `gu` | `gitui --watcher` in the current directory |
-| `cs` | Claude Code session picker (same as `Cmd+Shift+C`, in the current window) |
-| `f5` | Reload the zsh configuration |
+| `gu` | `gitui --watcher` en el directorio actual |
+| `cs` | Selector de sesiones de Claude Code (igual que `Cmd+Shift+C`, en la ventana actual) |
+| `f5` | Recargar la configuración de zsh |
 | `python` | `python3` |
-| `rspec …` | `bundle exec rspec` with Datadog tracing disabled |
-| `prdkube` / `stgkube` | Switch kubectl context to production / staging (needs `AWS_ACCOUNT_ID` in `zsh/local.zsh`) |
+| `rspec …` | `bundle exec rspec` con el tracing de Datadog desactivado |
+| `prdkube` / `stgkube` | Cambiar el contexto de kubectl a producción / staging (requiere `AWS_ACCOUNT_ID` en `zsh/local.zsh`) |
 | `kpods` | `kubectl get pods` |
-| `kstp <pod>` / `kstpsh <pod>` | Shell into the `stp` container (bash / sh) |
-| `kbash <pod>` / `ksh <pod>` | Shell into the default container (bash / sh) |
-| `klogs <pod>` / `kdp <pod>` / `kde <pod>` | Logs / delete / describe a pod |
-| `kfallback <prefix>` | Shell into the first pod matching the prefix, trying `stp` bash → bash → sh |
+| `kstp <pod>` / `kstpsh <pod>` | Abrir un shell en el contenedor `stp` (bash / sh) |
+| `kbash <pod>` / `ksh <pod>` | Abrir un shell en el contenedor por defecto (bash / sh) |
+| `klogs <pod>` / `kdp <pod>` / `kde <pod>` | Logs / borrar / describir un pod |
+| `kfallback <prefijo>` | Abrir un shell en el primer pod que coincida con el prefijo, probando `stp` bash → bash → sh |
 
 ## Prompt (Powerlevel10k)
 
-| Command | Action |
+| Comando | Acción |
 |---|---|
-| `p10k configure` | Interactive wizard; it writes to `zsh/p10k.zsh` in this repo |
-| `p10k reload` | Reload the prompt configuration in the current shell |
+| `p10k configure` | Asistente interactivo; escribe en `zsh/p10k.zsh` dentro de este repo |
+| `p10k reload` | Recargar la configuración del prompt en el shell actual |
