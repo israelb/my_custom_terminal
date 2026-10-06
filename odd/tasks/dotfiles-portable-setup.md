@@ -207,3 +207,10 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
 
 ## Next step
 Run `./install.sh` on the real HOME (then `./install.sh --with-tools`), fill `zsh/local.zsh`, first real test of p10k, Kitty hotkeys (`Cmd+G`, `Cmd+Shift+R/C/E`), session save/restore (`Cmd+Alt+S`); then T6.
+
+## Installation evidence — step 1 (`./install.sh`, 2026-10-06)
+- Backup: `~/.dotfiles-backup-20261006-111124/{.zshenv,.zprofile,.zshrc}`.
+- Links: `~/.zshenv`, `~/.zprofile`, `~/.zshrc` → `zsh/`; `~/.config/kitty` → `kitty/`; `~/.local/bin/{kitty-run,claude-sessions}` → `bin/`.
+- `git config --global include.path` → `git/gitconfig` (identity untouched). `zsh/local.zsh` created from the example (placeholders only, 0 exports).
+- Fresh interactive shell: theme robbyrussell (p10k not installed yet), `nvm` is the lazy function, `gu`/`cs` aliases present, PATH 28 entries, **0 duplicates** (was 39 / 10). Startup 0.24 s median (baseline 1.08 s); the 0.14 s test figure excludes brew shellenv + rbenv on the login path.
+- Pending: step 2 `./install.sh --with-tools`; fill `zsh/local.zsh` (`AWS_ACCOUNT_ID`, optional GEMINI/Postman); open a new terminal.
