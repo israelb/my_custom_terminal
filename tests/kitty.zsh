@@ -18,6 +18,7 @@ grep -Eq '^include +theme\.conf$' "$conf" && pass "kitty.conf includes theme.con
 grep -Eq '^startup_session +sessions/default\.conf$' "$conf" && pass "startup_session points at sessions/default.conf" || fail "startup_session points at sessions/default.conf"
 grep -Eq '^map +cmd\+alt\+s +save_as_session ' "$conf" && pass "cmd+alt+s saves the session" || fail "cmd+alt+s saves the session"
 grep -Eq '^map +cmd\+shift\+s( |$)' "$conf" && fail "cmd+shift+s is no longer mapped" || pass "cmd+shift+s is no longer mapped"
+grep -Eq '^map +cmd\+alt\+r +start_resizing_window( |$)' "$conf" && pass "cmd+alt+r starts interactive window resize" || fail "cmd+alt+r starts interactive window resize"
 grep -Eq '^confirm_os_window_close +-1$' "$conf" && pass "confirm_os_window_close is -1" || fail "confirm_os_window_close is -1"
 
 # Overlays go through the kitty-run guard so a missing tool leaves a message.
