@@ -124,6 +124,12 @@ your project tabs after a restart, and one key for a gitui split. Config:
   `~/.gitconfig` (it holds your identity); it adds one `include.path` entry,
   once, and `--uninstall` removes exactly that entry.
 
+### gitui theme
+
+`gitui/theme.ron` is linked to `~/.config/gitui/theme.ron` by `install.sh`. It only overrides the
+command bar and selection colors so they stay readable on the Catppuccin palette; everything else
+is gitui's default.
+
 ## How PATH works
 
 - `typeset -U path PATH` (in `zshenv` and `path.zsh`) removes duplicates for good.

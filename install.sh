@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install the zsh dotfiles by symlinking them into $HOME.
 #
-#   ./install.sh                 link zshenv/zprofile/zshrc, ~/.config/kitty and bin/* into ~/.local/bin, add the git include
+#   ./install.sh                 link zshenv/zprofile/zshrc, ~/.config/kitty, ~/.config/gitui and bin/* into ~/.local/bin, add the git include
 #   ./install.sh --dry-run       print what would happen, change nothing
 #   ./install.sh --with-tools    also brew install fzf zoxide eza powerlevel10k gitui git-delta,
 #                                the kitty cask and MesloLGS NF fonts
@@ -228,6 +228,7 @@ main() {
   if ((UNINSTALL)); then
     for pair in "${LINKS[@]}"; do uninstall_one "${pair%%:*}" "${pair##*:}"; done
     uninstall_dir kitty .config/kitty
+    uninstall_dir gitui .config/gitui
     for pair in "${BIN_SCRIPTS[@]}"; do uninstall_dir "bin/$pair" ".local/bin/$pair"; done
     remove_git_include
     exit 0
@@ -239,6 +240,7 @@ main() {
 
   for pair in "${LINKS[@]}"; do link_one "${pair%%:*}" "${pair##*:}"; done
   link_dir kitty .config/kitty
+  link_dir gitui .config/gitui
   for pair in "${BIN_SCRIPTS[@]}"; do link_dir "bin/$pair" ".local/bin/$pair"; done
   add_git_include
   create_local

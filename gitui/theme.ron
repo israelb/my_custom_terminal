@@ -1,0 +1,19 @@
+// gitui theme patch: only the fields that differ from gitui's defaults.
+// Why: gitui paints the bottom command bar with named ANSI colors (White on Blue,
+// DarkGray for disabled commands). On the Catppuccin Mocha palette in
+// kitty/theme.conf, ANSI Blue is a light #89b4fa, so that bar became unreadable.
+// Colors below are Catppuccin Mocha values (https://github.com/catppuccin/catppuccin).
+// Format and field names: https://github.com/gitui-org/gitui/blob/master/THEMES.md
+(
+    // command bar: dark surface with readable text; disabled commands muted but visible
+    cmdbar_bg: Some(Rgb(49, 50, 68)),        // surface0
+    command_fg: Some(Rgb(205, 214, 244)),    // text
+    disabled_fg: Some(Rgb(127, 132, 156)),   // overlay1
+
+    // list selection: subtle highlight instead of a light-blue block
+    selection_bg: Some(Rgb(69, 71, 90)),     // surface1
+    selection_fg: Some(Rgb(205, 214, 244)),  // text
+
+    // active tab title
+    selected_tab: Some(Rgb(137, 180, 250)),  // blue
+)

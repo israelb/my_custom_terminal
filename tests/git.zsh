@@ -36,6 +36,8 @@ n=$(gcfg --get-all include.path | grep -Fxc "$tmp/repo/git/gitconfig")
 [[ $(gcfg --includes core.pager) == delta ]] && pass "delta pager effective through the include" || fail "delta pager effective through the include"
 [[ -L $home/.config/kitty && $(readlink "$home/.config/kitty") == "$tmp/repo/kitty" ]] \
   && pass "~/.config/kitty -> repo kitty/" || fail "~/.config/kitty -> repo kitty/" "$(ls -ld "$home/.config/kitty" 2>&1)"
+[[ -L $home/.config/gitui && $(readlink "$home/.config/gitui") == "$tmp/repo/gitui" ]] \
+  && pass "~/.config/gitui -> repo gitui/" || fail "~/.config/gitui -> repo gitui/" "$(ls -ld "$home/.config/gitui" 2>&1)"
 
 run_install --uninstall >/dev/null 2>&1 || fail "uninstall exits 0"
 [[ -z $(gcfg --get-all include.path) ]] && pass "uninstall removes the include" || fail "uninstall removes the include"

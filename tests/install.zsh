@@ -30,6 +30,7 @@ out=$(run_install --dry-run 2>&1); rc=$?
 [[ -z $(print -l $home/.dotfiles-backup-*(N)) ]] && pass "dry-run creates no backup dir" || fail "dry-run creates no backup dir"
 # --- dry-run plans the kitty link and the gitconfig include ---
 [[ $out == *"would: link $home/.config/kitty -> $tmp/repo/kitty"* ]] && pass "dry-run plans the kitty link" || fail "dry-run plans the kitty link" "$out"
+[[ $out == *"would: link $home/.config/gitui -> $tmp/repo/gitui"* ]] && pass "dry-run plans the gitui link" || fail "dry-run plans the gitui link" "$out"
 for b in kitty-run claude-sessions; do
   [[ $out == *"would: link $home/.local/bin/$b -> $tmp/repo/bin/$b"* ]] && pass "dry-run plans the $b link" || fail "dry-run plans the $b link" "$out"
 done
