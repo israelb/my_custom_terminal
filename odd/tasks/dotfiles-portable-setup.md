@@ -51,6 +51,13 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
       Route: delegated writer. Checks: `tests/prompt.zsh` RED->GREEN, iterm2/install tests extended,
       shellcheck, dry-run in a scratch HOME. Commit: a6fac52.
 
+- [x] T8 Kitty + gitui + delta: `kitty/{kitty.conf,theme.conf,sessions/default.conf,README.md}` (Cmd+G gitui
+      split, Cmd+Shift+G split project tab via `combine`, tab restore via `startup_session` + `save_as_session`),
+      `git/gitconfig` (delta) added through an idempotent `include.path` entry, installer links
+      `~/.config/kitty`, `--with-tools` adds gitui, git-delta and the kitty cask, `gu` alias, guarded PATH entry
+      for kitty.app. Route: delegated writer. Checks: `tests/kitty.zsh`, `tests/git.zsh` RED->GREEN,
+      install tests extended, shellcheck, dry-run in a scratch HOME. Commit: 191c1e1.
+
 - [ ] T6 Review follow-ups (non-blocking; none fixed yet):
       - R4-001 install.sh `--with-tools` failures swallowed by `&&` + `set -e`.
       - R2-001 startup median hard-coded to index 2 while RUNS=3.
@@ -110,6 +117,13 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
 - Fonts: `https://github.com/romkatv/powerlevel10k-media/raw/master/<name>.ttf` (spaces as %20). Theme path from `brew info powerlevel10k` caveats: `/opt/homebrew/share/powerlevel10k/powerlevel10k.zsh-theme`. Nothing installed on this machine; `p10k configure` not run.
 - Not verified here: real p10k rendering (the theme is absent), `p10k.zsh` is hand-written from p10k-lean parameter names.
 
+### T8
+- RED first: `tests/kitty.zsh` and `tests/git.zsh` -> `FAIL  required file missing: kitty/kitty.conf` / `git/gitconfig`; `tests/aliases.zsh` `FAIL  alias gu`; `tests/install.zsh` missing gitui/git-delta/cask kitty and no kitty link or include in the dry run.
+- GREEN: `bash tests/run.sh` -> `RESULT: all tests passed`; `shellcheck install.sh tests/run.sh` clean. A first run exposed two test bugs (`git config --global` needs `--includes` to resolve the include; dry-run assertions ran after everything was already linked).
+- Options verified against kitty `definition.py` and docs: `startup_session`, `save_as_session` (`--use-foreground-process`, `--base-dir`), `combine`, `launch --location=vsplit` (needs splits layout), `tab_bar_style powerline`, `macos_option_as_alt`, `confirm_os_window_close`, `macos_quit_when_last_window_closed`. gitui `--watcher` and `~/.config/gitui` confirmed in gitui `src/args.rs` / `KEY_CONFIG.md`. delta keys from https://dandavison.github.io/delta/get-started.html (`diff.colorMoved` is plain git, not on that page).
+- Homebrew cask `kitty` installs `kitty.app` to /Applications and declares command wrappers only, so `zsh/path.zsh` appends `/Applications/kitty.app/Contents/MacOS` (guarded).
+- Not verified here: the real Kitty UI (nothing installed), that `combine` + `launch --location=vsplit` lands gitui beside the shell in the new tab, session restore end to end, delta rendering.
+
 ## Native review (RDD) evidence
 - Assessment on base `c8b7896`, committed-only: tier **high** (install.sh exec mode / process / shell). `review_due=true`.
 - Lineage `review-5557b1cc88713e59`, 4 lenses (risk, resilience, readability, reliability), consent **granted** by user.
@@ -137,4 +151,4 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
   - SUGGESTION R1-001 fonts downloaded from a mutable branch ref without checksum; R4-002 `--uninstall` does not remove downloaded fonts/brew formulae; R4-003 same stale-cache theme as R3-001; R4-004 `node_version` with lazy nvm (segment hidden until nvm loads — no-op, documented behavior); R2-002/R3-003 hard-coded `/opt/homebrew` fallback silently skips p10k on Intel/Linuxbrew when `HOMEBREW_PREFIX` is unset; R2-003 theme readability checked twice; R2-004 test C name overstates (ignores `typeset` lines); R2-005 "Next step" still mentions starship; R3-004 non-dry-run font download path untested.
 
 ## Next step
-Run `./install.sh` (then `./install.sh --with-tools` for p10k, fonts, fzf, zoxide, eza) when the user decides; fill `zsh/local.zsh`; then pick up T6.
+Run `./install.sh --with-tools` (p10k, fonts, fzf, zoxide, eza, kitty cask, gitui, git-delta) when the user decides; open Kitty, check Cmd+G / Cmd+Shift+G and save the project tabs with Cmd+Shift+S as `default.conf`; fill `zsh/local.zsh`; then pick up T6.
