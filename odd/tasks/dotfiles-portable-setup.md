@@ -152,3 +152,13 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
 
 ## Next step
 Run `./install.sh --with-tools` (p10k, fonts, fzf, zoxide, eza, kitty cask, gitui, git-delta) when the user decides; open Kitty, check Cmd+G / Cmd+Shift+G and save the project tabs with Cmd+Shift+S as `default.conf`; fill `zsh/local.zsh`; then pick up T6.
+
+## Native review (RDD) evidence — Kitty + gitui + delta (`191c1e1`)
+- Assessment base `8451461`, committed-only: tier **high** (install.sh process/shell), 390 lines. Consent **granted**.
+- Lineage `review-7d7d479dc2ef2063`, 4 lenses, **approved without correction**, acknowledged. Reviewed boundary advanced to `295761b`.
+- Advisory (informational, non-blocking) — add to T6, highest value first:
+  - WARNING R4-003 `kitty/kitty.conf:16-18` — `confirm_os_window_close 0` + quit-on-last-window: an accidental Cmd+Q/Cmd+W closes everything with no prompt and sessions are not auto-saved. Consider the default `-1` (prompt only when programs run).
+  - SUGGESTION R4-005 `kitty/kitty.conf:42-45` — if gitui is missing (plain `./install.sh`) or cwd is not a git repo, the split opens and closes instantly with no message; wrap in a shell that prints a hint.
+  - SUGGESTION R1-001 `kitty/kitty.conf:37` — `Cmd+Shift+S` writes session files (local project paths) into the tracked `kitty/sessions/`; decide whether to gitignore `kitty/sessions/*.conf` except a template.
+  - WARNING R4-001 install.sh depends on a working `git` (xcode-select stub on a fresh Mac); R4-002 `brew list --cask kitty` misses a non-brew kitty.app and `brew install --cask kitty` then fails; R2-001 usage() sed range drifted (2-12 vs comment block 2-11); R2-002 uninstall log omits `--fixed-value`; R2-003 `link_dir/uninstall_dir` duplicate `link_one/uninstall_one`; R3-001 `~/.config/kitty` backup/restore branch untested.
+  - SUGGESTION R4-004 stale include after moving the clone; R2-004..R2-007 test/README wording; R3-002 uninstall_dir lacks `mkdir -p`; R3-003 `--unset` fails on duplicate includes; R3-004 include idempotency is exact-string; R3-005 install test mutates global git config relying on HOME isolation.
