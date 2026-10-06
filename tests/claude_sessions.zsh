@@ -13,7 +13,7 @@ tmp=$(mktemp -d "${TMPDIR:-/tmp}/claude-sessions.XXXXXX") || exit 1
 tmp=${tmp:A}
 trap 'rm -rf "$tmp"' EXIT
 root="$tmp/cfg/projects"
-mkdir -p "$root/-proj-alpha" "$root/-proj-beta" "$tmp/alpha" "$tmp/beta"
+mkdir -p "$root/-proj-alpha" "$root/-proj-beta" "$root/-proj-gamma" "$tmp/alpha" "$tmp/beta" "$tmp/gamma"
 
 # 1: first user line is a caveat wrapper, the real prompt comes second.
 {
@@ -31,24 +31,37 @@ mkdir -p "$root/-proj-alpha" "$root/-proj-beta" "$tmp/alpha" "$tmp/beta"
   print -r -- '{"type":"user","sessionId":"sess-dead","cwd":"'$tmp'/gone","gitBranch":"dev","message":{"role":"user","content":"old work"}}'
 } > "$root/-proj-beta/sess-dead.jsonl"
 
+# 4: empty gitBranch on the first user record (fields must stay aligned).
+nobranch=
+{
+  print -r -- '{"type":"user","sessionId":"sess-nobranch","cwd":"'$tmp'/gamma","gitBranch":"'$nobranch'","message":{"role":"user","content":"no branch prompt"}}'
+} > "$root/-proj-gamma/sess-nobranch.jsonl"
+
 stamp() { touch -t "$1$2$3$4$5" "$6"; }   # year month day hour minute file
 stamp 2024 01 01 10 00 "$root/-proj-alpha/sess-caveat.jsonl"
 stamp 2024 03 15 12 30 "$root/-proj-beta/sess-array.jsonl"
 stamp 2024 02 02 09 00 "$root/-proj-beta/sess-dead.jsonl"
+stamp 2023 12 01 08 15 "$root/-proj-gamma/sess-nobranch.jsonl"
 
 run() { env -i HOME="$tmp/nohome" PATH="/usr/bin:/bin" CLAUDE_CONFIG_DIR="$tmp/cfg" zsh -f "$cs" "$@"; }
 
 out=$(run --list 2>&1); rc=$?
 (( rc == 0 )) && pass "--list exits 0" || fail "--list exits 0" "rc=$rc $out"
 rows=(${(f)out})
-(( ${#rows} == 3 )) && pass "--list prints three rows" || fail "--list prints three rows" "${#rows}: $out"
+(( ${#rows} == 4 )) && pass "--list prints four rows" || fail "--list prints four rows" "${#rows}: $out"
 
 ids=(${(f)"$(print -rl -- $rows | awk -F'\t' '{print $2}')"})
-[[ ${ids[*]} == "sess-array sess-dead sess-caveat" ]] && pass "rows are ordered newest first by mtime" || fail "rows are ordered newest first by mtime" "${ids[*]}"
+[[ ${ids[*]} == "sess-array sess-dead sess-caveat sess-nobranch" ]] && pass "rows are ordered newest first by mtime" || fail "rows are ordered newest first by mtime" "${ids[*]}"
 
 [[ $rows[1] == "2024-03-15 12:30  beta  feat/x  refactor the parser"* ]] && pass "array content row is formatted" || fail "array content row is formatted" "$rows[1]"
 [[ $rows[3] == *"fix the login bug"* && $rows[3] != *"local-command-caveat"* ]] && pass "caveat wrapper line is skipped" || fail "caveat wrapper line is skipped" "$rows[3]"
 [[ $rows[2] == *"[cwd missing]"* && $rows[1] != *"[cwd missing]"* && $rows[3] != *"[cwd missing]"* ]] && pass "only the dead-cwd row is marked" || fail "only the dead-cwd row is marked" "$rows[2]"
+
+[[ $rows[4] == "2023-12-01 08:15  gamma  -  no branch prompt"$'\t'"sess-nobranch"$'\t'"$tmp/gamma" ]] && pass "empty gitBranch keeps columns aligned" || fail "empty gitBranch keeps columns aligned" "$rows[4]"
+res=$(run --resolve sess-nobranch 2>&1)
+[[ $res == "$tmp/gamma"$'\t'"sess-nobranch" ]] && pass "--resolve works with an empty branch" || fail "--resolve works with an empty branch" "$res"
+prev=$(run --preview sess-nobranch 2>&1)
+[[ $prev == *"branch:  -"* && $prev == *"no branch prompt"* ]] && pass "--preview keeps an empty branch aligned" || fail "--preview keeps an empty branch aligned" "$prev"
 
 res=$(run --resolve sess-caveat 2>&1); rc=$?
 [[ $res == "$tmp/alpha"$'\t'"sess-caveat" && $rc == 0 ]] && pass "--resolve prints cwd and id" || fail "--resolve prints cwd and id" "rc=$rc $res"
@@ -56,6 +69,26 @@ run --resolve nope >/dev/null 2>&1 && fail "--resolve fails for an unknown id" |
 
 prev=$(run --preview sess-caveat 2>&1)
 [[ $prev == *"$tmp/alpha"* && $prev == *sess-caveat* && $prev == *"fix the login bug"* && $prev == *"second prompt"* ]] && pass "--preview shows cwd, id and first prompts" || fail "--preview shows cwd, id and first prompts" "$prev"
+
+# Cache: CLAUDE_SESSIONS_CACHE short-circuits the disk scan (preview/resolve reuse it).
+cache="$tmp/cache.tsv"
+print -r -- $'1700000000.0\tsess-cached\t'"$tmp/alpha"$'\tcb\tcached prompt' > "$cache"
+out=$(env -i HOME="$tmp/nohome" PATH="/usr/bin:/bin" CLAUDE_CONFIG_DIR="$tmp/cfg" CLAUDE_SESSIONS_CACHE="$cache" zsh -f "$cs" --list 2>&1)
+[[ $out == *"sess-cached"* && $out == *"cached prompt"* && $out != *sess-array* ]] && pass "--list reads CLAUDE_SESSIONS_CACHE instead of the disk" || fail "--list reads CLAUDE_SESSIONS_CACHE instead of the disk" "$out"
+out=$(env -i HOME="$tmp/nohome" PATH="/usr/bin:/bin" CLAUDE_CONFIG_DIR="$tmp/cfg" CLAUDE_SESSIONS_CACHE="$cache" zsh -f "$cs" --preview sess-cached 2>&1)
+[[ $out == *"cached prompt"* ]] && pass "--preview reads CLAUDE_SESSIONS_CACHE" || fail "--preview reads CLAUDE_SESSIONS_CACHE" "$out"
+[[ -f $cache ]] && pass "a caller-provided cache is not deleted" || fail "a caller-provided cache is not deleted"
+
+# The script's own temp cache is removed on exit.
+mkdir -p "$tmp/tmpdir"
+env -i HOME="$tmp/nohome" PATH="/usr/bin:/bin" TMPDIR="$tmp/tmpdir" CLAUDE_CONFIG_DIR="$tmp/cfg" zsh -f "$cs" --list >/dev/null 2>&1
+left=("$tmp"/tmpdir/*(N))
+(( ${#left} == 0 )) && pass "temp cache is removed on exit" || fail "temp cache is removed on exit" "${left[*]}"
+
+# python3 guard: message, non-zero exit, and no key wait without a TTY.
+mkdir -p "$tmp/nopy"
+out=$(env -i HOME="$tmp/nohome" PATH="$tmp/nopy" CLAUDE_CONFIG_DIR="$tmp/cfg" ${commands[zsh]} -f "$cs" --list </dev/null 2>&1); rc=$?
+[[ $out == *"python3 is required"* && $rc != 0 ]] && pass "missing python3 is reported (no wait without a TTY)" || fail "missing python3 is reported (no wait without a TTY)" "rc=$rc $out"
 
 # Empty config dir: no rows, still exit 0.
 mkdir -p "$tmp/empty/projects"
