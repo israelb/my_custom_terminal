@@ -75,6 +75,14 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
       - [x] R3-001 `(@ps:\t:)` split keeps empty fields (empty `gitBranch` fixture).
       - [x] R4-004/R3-002 python3 guard. [x] R2-003 comments on MAX_LINES, MAX_PROMPTS, `<` filter.
 
+- [x] T11 LazyVim as the Neovim config: `nvim/` (starter vendored, no submodule) with extras ruby, typescript,
+      python, json, yaml, docker, markdown in `nvim/lazyvim.json`, `lua/plugins/treesitter.lua` (parsers for
+      syntax highlighting), `lua/plugins/ui.lua` (Catppuccin Mocha); `install.sh` links `~/.config/nvim`,
+      `BREW_FORMULAE += fd ripgrep tree-sitter-cli`, `--with-tools` runs `nvim --headless "+Lazy! sync" +qa`
+      (guarded); README section and a Spanish KEYS.md section. Route: delegated writer (route trigger: 2+
+      non-trivial files). Checks: new `tests/nvim.zsh`, extended `tests/install.zsh` and `tests/git.zsh`
+      RED->GREEN, shellcheck, dry-run in a scratch HOME. Commit: ad12058.
+
 - [ ] T6 Review follow-ups (non-blocking; none fixed yet):
       - R4-001 install.sh `--with-tools` failures swallowed by `&&` + `set -e`.
       - R2-001 startup median hard-coded to index 2 while RUNS=3.
@@ -150,6 +158,15 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
 - Remaining findings are advisory/informational and tracked in T6.
 - History rewritten with user authorization: `tests/secrets.zsh` replaced by the fixed blob in every commit that held the literals (`git rebase --root --exec`), reflog expired, `git gc --prune=now`; 0 unreachable objects. Verified: no adjacent-literal or standalone 12-digit pattern in any file of any commit. Pre-rewrite bundle kept outside the repo in the session scratchpad only.
 
+### T11
+- RED first: `tests/nvim.zsh` -> `FAIL  required file missing: nvim/init.lua`; `tests/install.zsh` -> `FAIL  dry-run plans the nvim link`, `FAIL  --with-tools plans the headless plugin sync`, `FAIL  --with-tools lists all packages: missing: fd ripgrep tree-sitter-cli`; `tests/git.zsh` -> `FAIL  ~/.config/nvim -> repo nvim/`.
+- GREEN: `bash tests/run.sh` -> `RESULT: all tests passed` (nvim.zsh compiles all 7 Lua files with `nvim --headless -u NONE`, loadfile only); `shellcheck install.sh tests/run.sh` clean; `git grep -nE "'[^']*''[^']*'" -- tests/` empty. Dry-run in a scratch HOME prints the nvim link, `brew install fd|ripgrep|tree-sitter-cli` and `would: nvim --headless "+Lazy! sync" +qa`. `~/.config/nvim` still absent.
+- Extras mechanism: `nvim/lazyvim.json` `extras` array of full module names (`lazyvim.plugins.extras.lang.<name>`), the file `:LazyExtras` maintains; LazyVim imports `"lazyvim.plugins.extras." .. extra` (https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/init.lua, https://www.lazyvim.org/extras). The starter itself ships no lazyvim.json (404), so the file was authored with `version`/`install_version` 8 (LazyVim's current json version).
+- Finding: LazyVim's nvim-treesitter uses `branch = "main"`, which requires the `tree-sitter` CLI (0.26.1+) and a C compiler (https://github.com/nvim-treesitter/nvim-treesitter). `tree-sitter` was missing here, so `tree-sitter-cli` was added to `BREW_FORMULAE` (not in the original brief). Extras already add their own parsers (e.g. ruby); `treesitter.lua` follows the starter's `opts.ensure_installed` pattern (https://github.com/LazyVim/starter/blob/main/lua/plugins/example.lua).
+- Headless sync form: `nvim --headless "+Lazy! sync" +qa` (https://lazy.folke.io/usage; the bang waits for completion).
+- Keymaps listed in KEYS.md confirmed on https://www.lazyvim.org/keymaps: `<leader>e`, `<leader><space>`, `<leader>/`, `<leader>qq`, `K`, `gd`, `<leader>l`, `<leader>cm`, `<leader>cf`. The `<leader>gg` lazygit map is not in the core table, so it is not listed.
+- Not verified (needs nvim with network): plugin download, Treesitter parser compilation, that `catppuccin-mocha` applies, `:LazyHealth`, the real headless sync.
+
 ## Native review (RDD) evidence — nvm layout notice (`401f9f7`)
 - Assessment base `1318133`, committed-only: tier **high** (shell scripting in tests/nvm.zsh), 84 lines. Consent **granted**.
 - Lineage `review-832f56a484b36ebc`, 4 lenses, **approved without correction**, acknowledged (`gentle-ai.review-acknowledged/v1`). Reviewed boundary advanced to `9f74fbb`.
@@ -206,6 +223,7 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
 - Advisory (T6): R3-001 the env-leak test is a source grep, not a behavioral assertion; R3-002 scan-failure die path untested; R2-001/R3-003 duplicate TMPDIR assignment in the test; R2-004 "see the error above" presumes scan printed one.
 
 ## Next step
+T11: run `./install.sh` (links `~/.config/nvim`), then `./install.sh --with-tools` (installs fd, ripgrep, tree-sitter-cli and syncs the plugins; needs network), then `nvim` and `:LazyHealth`; commit the generated `nvim/lazy-lock.json`. Earlier steps:
 Run `./install.sh` on the real HOME (then `./install.sh --with-tools`), fill `zsh/local.zsh`, first real test of p10k, Kitty hotkeys (`Cmd+G`, `Cmd+Shift+R/C/E`), session save/restore (`Cmd+Alt+S`); then T6.
 
 ## Installation evidence — step 1 (`./install.sh`, 2026-10-06)
