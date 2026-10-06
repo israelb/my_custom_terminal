@@ -65,6 +65,16 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
       Route: delegated writer. Checks: `tests/kitty.zsh`, new `tests/claude_sessions.zsh`, `tests/install.zsh`
       RED->GREEN, shellcheck, dry-run in a scratch HOME. Commit: eb41d92.
 
+- [x] T10 Fix `bin/claude-sessions` defects from the T9 native review. Route: delegated writer. Strict TDD:
+      RED (4 FAIL: empty-branch alignment, `--list`/`--preview` ignoring `CLAUDE_SESSIONS_CACHE`, missing python3
+      not reported) -> GREEN `bash tests/run.sh` all passed; `zsh -n bin/*`, shellcheck clean. Commit: 7bdddeb.
+      - [x] R4-001 guard exits print to stderr and wait for a key on a TTY (same idiom as `kitty-run`, duplicated
+        because install.sh links each script alone); non-TTY runs do not wait.
+      - [x] R4-002/R2-001 one scan per run into a `mktemp` cache (removed by trap, and before `exec`), shared with
+        fzf previews via `CLAUDE_SESSIONS_CACHE`.
+      - [x] R3-001 `(@ps:\t:)` split keeps empty fields (empty `gitBranch` fixture).
+      - [x] R4-004/R3-002 python3 guard. [x] R2-003 comments on MAX_LINES, MAX_PROMPTS, `<` filter.
+
 - [ ] T6 Review follow-ups (non-blocking; none fixed yet):
       - R4-001 install.sh `--with-tools` failures swallowed by `&&` + `set -e`.
       - R2-001 startup median hard-coded to index 2 while RUNS=3.
@@ -180,7 +190,7 @@ Run `./install.sh --with-tools` (p10k, fonts, fzf, zoxide, eza, kitty cask, gitu
 ## Native review (RDD) evidence — T9 overlays + session picker (`eb41d92`, `81a2469`)
 - Assessment base `295761b`, committed-only: tier **high** (bin exec bits, install.sh process/shell), 422 lines. Parent spot-check removed a stray executable bit on `bin/README.md` (`81a2469`) before review. Consent **granted**.
 - Lineage `review-d968d0674410513a`, 4 lenses, **approved without correction**, acknowledged. Reviewed boundary advanced to `81a2469`.
-- Advisory (informational, non-blocking). Three are real defects worth fixing before daily use → **T10 (pending)**:
+- Advisory (informational, non-blocking). Three are real defects worth fixing before daily use → **T10 (done in 7bdddeb)**:
   - WARNING R4-001 `bin/claude-sessions:110-114` — the picker's own guard exits (fzf/claude missing, no sessions) print and exit without a key wait, so the `Cmd+Shift+C` overlay vanishes before the message is readable (same failure kitty-run was added to prevent).
   - WARNING R4-002 / R2-001 `bin/claude-sessions:83-85,116-117` — every fzf `--preview` re-runs the full python scan of all session files; preview latency scales with total sessions per keystroke. Cache the scan (temp file) once per run.
   - WARNING R3-001 `bin/claude-sessions:74` — `IFS=$'\t' read` collapses consecutive tabs, so an empty `gitBranch` shifts the fields (branch gets the prompts column). Use a non-whitespace separator or `(ps:\t:)` splitting.
