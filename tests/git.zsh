@@ -15,7 +15,7 @@ tmp=${tmp:A}
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/repo" "$tmp/home"
 cp "$REPO/install.sh" "$tmp/repo/"
-cp -R "$REPO/zsh" "$REPO/git" "$REPO/kitty" "$tmp/repo/"
+cp -R "$REPO/zsh" "$REPO/git" "$REPO/kitty" "$REPO/gitui" "$REPO/nvim" "$tmp/repo/"
 rm -f "$tmp/repo/zsh/local.zsh"
 home="$tmp/home"
 run_install() { env -i HOME="$home" PATH="/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin" bash "$tmp/repo/install.sh" "$@"; }
@@ -38,10 +38,13 @@ n=$(gcfg --get-all include.path | grep -Fxc "$tmp/repo/git/gitconfig")
   && pass "~/.config/kitty -> repo kitty/" || fail "~/.config/kitty -> repo kitty/" "$(ls -ld "$home/.config/kitty" 2>&1)"
 [[ -L $home/.config/gitui && $(readlink "$home/.config/gitui") == "$tmp/repo/gitui" ]] \
   && pass "~/.config/gitui -> repo gitui/" || fail "~/.config/gitui -> repo gitui/" "$(ls -ld "$home/.config/gitui" 2>&1)"
+[[ -L $home/.config/nvim && $(readlink "$home/.config/nvim") == "$tmp/repo/nvim" ]] \
+  && pass "~/.config/nvim -> repo nvim/" || fail "~/.config/nvim -> repo nvim/" "$(ls -ld "$home/.config/nvim" 2>&1)"
 
 run_install --uninstall >/dev/null 2>&1 || fail "uninstall exits 0"
 [[ -z $(gcfg --get-all include.path) ]] && pass "uninstall removes the include" || fail "uninstall removes the include"
 [[ $(gcfg user.name) == "Test User" ]] && pass "uninstall keeps the identity" || fail "uninstall keeps the identity"
 [[ ! -e $home/.config/kitty && ! -L $home/.config/kitty ]] && pass "uninstall removes the kitty link" || fail "uninstall removes the kitty link"
+[[ ! -e $home/.config/nvim && ! -L $home/.config/nvim ]] && pass "uninstall removes the nvim link" || fail "uninstall removes the nvim link"
 
 finish

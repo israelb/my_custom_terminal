@@ -24,6 +24,7 @@ zsh/
   local.zsh.example template for secrets and machine-specific values
 kitty/              Kitty config, theme, startup session (linked to ~/.config/kitty)
 git/gitconfig       delta pager settings, included from ~/.gitconfig
+nvim/               Neovim config: LazyVim starter plus extras (linked to ~/.config/nvim)
 iterm2/             how to move iTerm2 settings + a default profile as JSON
 backup/             masked snapshots of the ORIGINAL config (see backup/MASKED.md)
 tests/              zsh test scripts and tests/run.sh
@@ -44,8 +45,9 @@ git clone <this repo> ~/src/my_custom_terminal
 cd ~/src/my_custom_terminal
 ./install.sh --dry-run        # preview, changes nothing
 ./install.sh                  # link the files, create zsh/local.zsh
-./install.sh --with-tools     # optional: brew install fzf zoxide eza powerlevel10k gitui git-delta,
-                              # the kitty cask and MesloLGS NF fonts
+./install.sh --with-tools     # optional: brew install fzf zoxide eza powerlevel10k gitui git-delta neovim
+                              # fd ripgrep tree-sitter-cli, the kitty cask and MesloLGS NF fonts,
+                              # then a headless Neovim plugin sync
 exec zsh
 ```
 
@@ -129,6 +131,41 @@ your project tabs after a restart, and one key for a gitui split. Config:
 `gitui/theme.ron` is linked to `~/.config/gitui/theme.ron` by `install.sh`. It only overrides the
 command bar and selection colors so they stay readable on the Catppuccin palette; everything else
 is gitui's default.
+
+## Editor (Neovim + LazyVim)
+
+[LazyVim](https://www.lazyvim.org/installation) is a ready-made Neovim setup
+(plugin manager, LSP, search, file explorer, Treesitter highlighting). `nvim/`
+is the LazyVim starter vendored into this repo (no submodule), so the editor
+config is versioned and portable like the rest.
+
+- **Install**: `./install.sh` links `nvim/` to `~/.config/nvim` (an existing
+  directory is backed up first). `./install.sh --with-tools` also installs
+  `neovim`, `fd`, `ripgrep` and `tree-sitter-cli` with brew, then runs
+  `nvim --headless "+Lazy! sync" +qa` (see https://lazy.folke.io/usage) so the
+  first interactive `nvim` starts instantly. The sync needs network access and
+  is skipped when `nvim` is missing or `~/.config/nvim` is not linked here.
+- **First start**: run `nvim`, then `:LazyHealth` to check everything loaded.
+  Treesitter compiles parsers with a C compiler and the `tree-sitter` CLI (the
+  `nvim-treesitter` main branch requires it); `tree-sitter-cli` comes from
+  `--with-tools`.
+- **Extras**: language support is enabled in `nvim/lazyvim.json`
+  (ruby, typescript, python, json, yaml, docker, markdown). `:LazyExtras` opens
+  the extras browser and rewrites that file, so commit the change.
+- **Treesitter parsers**: `nvim/lua/plugins/treesitter.lua` adds ruby, bash, lua,
+  vim, vimdoc, javascript, typescript, tsx, python, json, yaml, dockerfile,
+  markdown, markdown_inline, html, css, toml and regex on top of LazyVim's defaults.
+- **Update plugins**: `:Lazy sync` inside Neovim. `nvim/lazy-lock.json`, written by
+  lazy.nvim, pins the versions; commit it to make other machines reproducible.
+- **Add a plugin or override one**: drop a spec file in `nvim/lua/plugins/*.lua`
+  (see the commented examples at
+  https://github.com/LazyVim/starter/blob/main/lua/plugins/example.lua).
+  `nvim/lua/plugins/ui.lua` sets the Catppuccin Mocha colorscheme to match Kitty.
+- **Git**: LazyVim's lazygit keymap is left as is and does nothing without
+  lazygit; this repo uses gitui (`gu`, `Cmd+G`).
+- **Rollback**: `./install.sh --uninstall` removes the link and restores the
+  previous `~/.config/nvim` if there was one. Plugin data in `~/.local/share/nvim`
+  can be deleted by hand.
 
 ## How PATH works
 
@@ -217,7 +254,8 @@ shellcheck install.sh
 | `tests/prompt.zsh` | p10k loads when installed, robbyrussell fallback, instant prompt first |
 | `tests/kitty.zsh` | kitty config: font, splits layout, gitui/overlay/session/reference hotkeys, theme |
 | `tests/claude_sessions.zsh` | `bin/claude-sessions` list/resolve/preview on fixtures; `kitty-run` guard |
-| `tests/git.zsh` | gitconfig keys; include added once and removed on uninstall; kitty link |
+| `tests/git.zsh` | gitconfig keys; include added once and removed on uninstall; kitty and nvim links |
+| `tests/nvim.zsh` | `nvim/` Lua files compile (skipped without nvim); extras in `lazyvim.json`; Treesitter parsers |
 | `tests/docs.zsh` | this README has the required sections and real paths |
 
 `STARTUP_BUDGET=0.9 bash tests/run.sh` loosens the startup budget on a slow machine.

@@ -11,7 +11,7 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/repo"
 cp "$REPO/install.sh" "$tmp/repo/"
 cp -R "$REPO/zsh" "$tmp/repo/zsh"
-cp -R "$REPO/git" "$REPO/kitty" "$REPO/bin" "$tmp/repo/"
+cp -R "$REPO/git" "$REPO/kitty" "$REPO/gitui" "$REPO/nvim" "$REPO/bin" "$tmp/repo/"
 rm -f "$tmp/repo/zsh/local.zsh"
 
 home="$tmp/home"
@@ -31,6 +31,7 @@ out=$(run_install --dry-run 2>&1); rc=$?
 # --- dry-run plans the kitty link and the gitconfig include ---
 [[ $out == *"would: link $home/.config/kitty -> $tmp/repo/kitty"* ]] && pass "dry-run plans the kitty link" || fail "dry-run plans the kitty link" "$out"
 [[ $out == *"would: link $home/.config/gitui -> $tmp/repo/gitui"* ]] && pass "dry-run plans the gitui link" || fail "dry-run plans the gitui link" "$out"
+[[ $out == *"would: link $home/.config/nvim -> $tmp/repo/nvim"* ]] && pass "dry-run plans the nvim link" || fail "dry-run plans the nvim link" "$out"
 for b in kitty-run claude-sessions; do
   [[ $out == *"would: link $home/.local/bin/$b -> $tmp/repo/bin/$b"* ]] && pass "dry-run plans the $b link" || fail "dry-run plans the $b link" "$out"
 done
@@ -76,7 +77,8 @@ grep -q "my secret override" "$tmp/repo/zsh/local.zsh" && pass "existing local.z
 out=$(run_install --dry-run --with-tools 2>&1); rc=$?
 (( rc == 0 )) && pass "--with-tools --dry-run exits 0" || fail "--with-tools --dry-run exits 0" "rc=$rc"
 miss=()
-for pkg in fzf zoxide eza powerlevel10k gitui git-delta neovim 'cask kitty' 'MesloLGS NF Regular.ttf' 'MesloLGS NF Bold.ttf' 'MesloLGS NF Italic.ttf' 'MesloLGS NF Bold Italic.ttf'; do [[ $out == *$pkg* ]] || miss+=($pkg); done
+[[ $out == *'would: nvim --headless "+Lazy! sync" +qa'* ]] && pass "--with-tools plans the headless plugin sync" || fail "--with-tools plans the headless plugin sync" "$out"
+for pkg in fzf zoxide eza powerlevel10k gitui git-delta neovim fd ripgrep tree-sitter-cli 'cask kitty' 'MesloLGS NF Regular.ttf' 'MesloLGS NF Bold.ttf' 'MesloLGS NF Italic.ttf' 'MesloLGS NF Bold Italic.ttf'; do [[ $out == *$pkg* ]] || miss+=($pkg); done
 [[ $out == *starship* ]] && miss+=(starship-should-be-gone)
 (( ${#miss} == 0 )) && pass "--with-tools lists all packages" || fail "--with-tools lists all packages" "missing: ${miss[*]}"
 

@@ -1,0 +1,49 @@
+# Neovim config: LazyVim starter layout, language extras, Treesitter parsers.
+source "${0:A:h}/_lib.zsh"
+
+require_files "$REPO"/nvim/{init.lua,lazyvim.json}
+require_files "$REPO"/nvim/lua/config/{lazy,options,keymaps,autocmds}.lua
+require_files "$REPO/nvim/lua/plugins/treesitter.lua"
+
+# Every Lua file must compile. loadfile only compiles: no plugin is loaded or downloaded.
+nvim_bin=$(command -v nvim || true)
+[[ -z $nvim_bin && -x /opt/homebrew/bin/nvim ]] && nvim_bin=/opt/homebrew/bin/nvim
+if [[ -z $nvim_bin ]]; then
+  print -r -- "  SKIP  nvim not installed: Lua compile checks not run"
+else
+  scratch=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-nvim.XXXXXX") || exit 1
+  trap 'rm -rf "$scratch"' EXIT
+  for f in "$REPO"/nvim/**/*.lua(.); do
+    if HOME="$scratch" XDG_STATE_HOME="$scratch/state" XDG_DATA_HOME="$scratch/data" XDG_CACHE_HOME="$scratch/cache" \
+       "$nvim_bin" --headless -u NONE -i NONE -c 'lua assert(loadfile(vim.fn.argv(0)))' -c q "$f" >/dev/null 2>&1; then
+      pass "compiles: ${f#$REPO/}"
+    else
+      fail "compiles: ${f#$REPO/}"
+    fi
+  done
+fi
+
+# Extras are enabled through lazyvim.json, the file :LazyExtras maintains.
+json="$REPO/nvim/lazyvim.json"
+if command -v python3 >/dev/null 2>&1; then
+  for extra in ruby typescript python json yaml docker markdown; do
+    if python3 -c 'import json,sys; sys.exit(0 if "lazyvim.plugins.extras.lang." + sys.argv[2] in json.load(open(sys.argv[1]))["extras"] else 1)' "$json" "$extra"; then
+      pass "lazyvim.json enables the $extra extra"
+    else
+      fail "lazyvim.json enables the $extra extra"
+    fi
+  done
+else
+  fail "python3 is needed to parse lazyvim.json"
+fi
+
+# Treesitter parsers (syntax highlighting) for the languages used day to day.
+ts="$REPO/nvim/lua/plugins/treesitter.lua"
+for lang in ruby typescript tsx javascript python bash yaml json dockerfile lua markdown markdown_inline; do
+  grep -Eq "\"$lang\"" "$ts" && pass "treesitter lists $lang" || fail "treesitter lists $lang"
+done
+
+# We use gitui, not lazygit: the installer must not require it.
+grep -qi lazygit "$REPO/install.sh" && fail "install.sh does not require lazygit" || pass "install.sh does not require lazygit"
+
+finish

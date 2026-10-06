@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Install the zsh dotfiles by symlinking them into $HOME.
 #
-#   ./install.sh                 link zshenv/zprofile/zshrc, ~/.config/kitty, ~/.config/gitui and bin/* into ~/.local/bin, add the git include
+#   ./install.sh                 link zshenv/zprofile/zshrc, ~/.config/kitty, ~/.config/gitui, ~/.config/nvim and bin/* into ~/.local/bin, add the git include
 #   ./install.sh --dry-run       print what would happen, change nothing
-#   ./install.sh --with-tools    also brew install fzf zoxide eza powerlevel10k gitui git-delta neovim,
-#                                the kitty cask and MesloLGS NF fonts
+#   ./install.sh --with-tools    also brew install fzf zoxide eza powerlevel10k gitui git-delta neovim fd ripgrep tree-sitter-cli,
+#                                the kitty cask and MesloLGS NF fonts, then sync the Neovim plugins headless
 #   ./install.sh --uninstall     remove the links/include and restore the newest backups
 #
 # Idempotent: re-running changes nothing once everything is linked.
@@ -18,7 +18,9 @@ BACKUP_GLOB_PREFIX="$HOME/.dotfiles-backup-"
 LINKS=("zshenv:.zshenv" "zprofile:.zprofile" "zshrc:.zshrc")
 # repo bin/ scripts linked into ~/.local/bin (Kitty launches them by bare name)
 BIN_SCRIPTS=(kitty-run claude-sessions)
-BREW_FORMULAE=(fzf zoxide eza powerlevel10k gitui git-delta neovim)
+# fd/ripgrep: LazyVim file and text search; tree-sitter-cli: compiles Treesitter parsers
+# (nvim-treesitter main branch requires it, https://github.com/nvim-treesitter/nvim-treesitter).
+BREW_FORMULAE=(fzf zoxide eza powerlevel10k gitui git-delta neovim fd ripgrep tree-sitter-cli)
 BREW_CASKS=(kitty)
 GITCONFIG_INCLUDE="$DOTFILES_DIR/git/gitconfig"
 # Fonts recommended by the Powerlevel10k README ("Manual font installation"),
@@ -32,7 +34,7 @@ UNINSTALL=0
 BACKUP_DIR=""
 
 usage() {
-  sed -n '2,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 log() { printf '%s\n' "$*"; }
@@ -143,6 +145,24 @@ install_tools() {
     fi
   done
   install_fonts
+  sync_nvim_plugins
+}
+
+# Install LazyVim and its plugins now so the first interactive `nvim` is instant.
+# `Lazy! sync` waits until done (bang), per https://lazy.folke.io/usage.
+sync_nvim_plugins() {
+  if ((DRY_RUN)); then
+    act 'nvim --headless "+Lazy! sync" +qa'
+    return
+  fi
+  if ! command -v nvim >/dev/null 2>&1; then
+    log "note: nvim not on PATH; skipping the plugin sync"
+  elif [[ ! -L $HOME/.config/nvim || "$(readlink "$HOME/.config/nvim")" != "$DOTFILES_DIR/nvim" ]]; then
+    log "note: ~/.config/nvim is not linked to this repo; skipping the plugin sync"
+  else
+    log "nvim --headless \"+Lazy! sync\" +qa"
+    nvim --headless "+Lazy! sync" +qa || log "warning: the plugin sync failed; run :Lazy sync inside nvim" >&2
+  fi
 }
 
 install_fonts() {
@@ -229,6 +249,7 @@ main() {
     for pair in "${LINKS[@]}"; do uninstall_one "${pair%%:*}" "${pair##*:}"; done
     uninstall_dir kitty .config/kitty
     uninstall_dir gitui .config/gitui
+    uninstall_dir nvim .config/nvim
     for pair in "${BIN_SCRIPTS[@]}"; do uninstall_dir "bin/$pair" ".local/bin/$pair"; done
     remove_git_include
     exit 0
@@ -241,6 +262,7 @@ main() {
   for pair in "${LINKS[@]}"; do link_one "${pair%%:*}" "${pair##*:}"; done
   link_dir kitty .config/kitty
   link_dir gitui .config/gitui
+  link_dir nvim .config/nvim
   for pair in "${BIN_SCRIPTS[@]}"; do link_dir "bin/$pair" ".local/bin/$pair"; done
   add_git_include
   create_local

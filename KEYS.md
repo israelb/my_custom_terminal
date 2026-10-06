@@ -92,6 +92,28 @@ gitui se refresca solo cuando Claude Code escribe archivos (`--watcher`).
 | `klogs <pod>` / `kdp <pod>` / `kde <pod>` | Logs / borrar / describir un pod |
 | `kfallback <prefijo>` | Abrir un shell en el primer pod que coincida con el prefijo, probando `stp` bash → bash → sh |
 
+## Neovim (LazyVim)
+
+La tecla líder es `Espacio`; pulsarla y esperar muestra el menú de atajos (which-key). Lista de
+atajos por defecto: https://www.lazyvim.org/keymaps. Configuración en `nvim/`.
+
+| Teclas | Acción |
+|---|---|
+| `Espacio` (y esperar) | Menú de atajos (which-key) |
+| `Espacio e` | Explorador de archivos |
+| `Espacio Espacio` | Buscar archivos |
+| `Espacio /` | Buscar texto en el proyecto (grep) |
+| `K` | Documentación (hover) del símbolo bajo el cursor |
+| `g d` | Ir a la definición |
+| `Espacio c f` | Formatear |
+| `Espacio c m` | Mason (gestor de servidores LSP y herramientas) |
+| `Espacio l` | Lazy (gestor de plugins) |
+| `Espacio q q` | Salir de todo |
+| `:wq` / `:q!` | Guardar y salir / salir sin guardar |
+| `:LazyExtras` | Activar extras de lenguajes (edita `nvim/lazyvim.json`) |
+
+No uso lazygit: para git está gitui (`gu`, `Cmd+G`).
+
 ## Prompt (Powerlevel10k)
 
 | Comando | Acción |
