@@ -58,6 +58,13 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
       for kitty.app. Route: delegated writer. Checks: `tests/kitty.zsh`, `tests/git.zsh` RED->GREEN,
       install tests extended, shellcheck, dry-run in a scratch HOME. Commit: 191c1e1.
 
+- [x] T9 Overlays and Claude Code session picker (ideas adapted from DenoBY/familiar): `bin/kitty-run` guard,
+      `bin/claude-sessions` (fzf, `--list/--resolve/--preview`), `bin/` symlinked into `~/.local/bin` by
+      `install.sh`, `Cmd+Shift+R` review overlay, `Cmd+Shift+C` sessions, `Cmd+Shift+E` copy `@path#Lline`,
+      `Cmd+Alt+S` save session, `confirm_os_window_close -1`, socket-only remote control, `cs` alias.
+      Route: delegated writer. Checks: `tests/kitty.zsh`, new `tests/claude_sessions.zsh`, `tests/install.zsh`
+      RED->GREEN, shellcheck, dry-run in a scratch HOME. Commit: eb41d92.
+
 - [ ] T6 Review follow-ups (non-blocking; none fixed yet):
       - R4-001 install.sh `--with-tools` failures swallowed by `&&` + `set -e`.
       - R2-001 startup median hard-coded to index 2 while RUNS=3.
@@ -67,7 +74,8 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
       - R3-002 tests depend on host state (omz, nvm, python3 path).
       - R3-004 `--uninstall --dry-run` misreports.
       - [x] R3-008 nvm stub ignores the `$NVM_DIR/nvm.sh` layout. Done in 401f9f7 (also resolves R2-005, repeated Homebrew prefix).
-      - Suggestions: R4-002, R4-003, R2-004..R2-009, R3-003, R3-005..R3-007.
+      - [x] R4-003 `confirm_os_window_close -1`, and [x] R4-005 `kitty-run` guard with message + key wait. Done in eb41d92 (T9).
+      - Suggestions: R4-002, R2-004..R2-009, R3-003, R3-005..R3-007.
 
 ## Acceptance criteria
 - `tests/run.sh` passes; `shellcheck install.sh` clean.
@@ -150,8 +158,14 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
   - WARNING R3-002 `tests/prompt.zsh:25` — loader stderr redirected to a file that is never inspected; errors while sourcing pass silently.
   - SUGGESTION R1-001 fonts downloaded from a mutable branch ref without checksum; R4-002 `--uninstall` does not remove downloaded fonts/brew formulae; R4-003 same stale-cache theme as R3-001; R4-004 `node_version` with lazy nvm (segment hidden until nvm loads — no-op, documented behavior); R2-002/R3-003 hard-coded `/opt/homebrew` fallback silently skips p10k on Intel/Linuxbrew when `HOMEBREW_PREFIX` is unset; R2-003 theme readability checked twice; R2-004 test C name overstates (ignores `typeset` lines); R2-005 "Next step" still mentions starship; R3-004 non-dry-run font download path untested.
 
+### T9
+- RED first: `tests/claude_sessions.zsh` -> `FAIL  required file missing: bin/claude-sessions`; `tests/install.zsh` -> `FAIL  dry-run plans the kitty-run link`, `FAIL  ~/.local/bin/kitty-run -> repo bin/kitty-run`; `tests/kitty.zsh` -> 11 FAIL (cmd+alt+s, cmd+shift+s still mapped, confirm -1, overlay/hints maps, kitty-run on cmd+g, socket-only, listen_on, alias cs); `tests/secrets.zsh` flagged a 12-digit `touch -t` stamp (test rewritten with a `stamp` helper).
+- GREEN: `bash tests/run.sh` -> `RESULT: all tests passed`; `shellcheck install.sh tests/run.sh` clean (bin/ scripts are zsh, not shellcheck targets; checked with `zsh -n`); `git grep -nE "'[^']*''[^']*'" -- tests/` empty.
+- Verified from primary docs: `launch` finds bare command names in kitty PATH, then default paths, then the login shell PATH, and documents no `~` expansion, so scripts are referenced by bare name (https://sw.kovidgoyal.net/kitty/launch/); `allow_remote_control socket-only` and `listen_on` with `{kitty_pid}` (https://sw.kovidgoyal.net/kitty/conf/); hints `--program=@` copies the provided args when `--linenum-action=self`, placeholders `{path}`/`{line}` (https://sw.kovidgoyal.net/kitty/kittens/hints/); `confirm_os_window_close -1` semantics with shell integration.
+- Not verified: Kitty and fzf are not installed here, so hotkeys, overlay, tab launch, clipboard copy and the fzf UI were not exercised; the literal `@{path}#L{line}` argument is inferred from the docs, not run.
+
 ## Next step
-Run `./install.sh --with-tools` (p10k, fonts, fzf, zoxide, eza, kitty cask, gitui, git-delta) when the user decides; open Kitty, check Cmd+G / Cmd+Shift+G and save the project tabs with Cmd+Shift+S as `default.conf`; fill `zsh/local.zsh`; then pick up T6.
+Run `./install.sh --with-tools` (p10k, fonts, fzf, zoxide, eza, kitty cask, gitui, git-delta) when the user decides; open Kitty, check Cmd+G / Cmd+Shift+G and save the project tabs with Cmd+Alt+S as `default.conf`; fill `zsh/local.zsh`; then pick up T6.
 
 ## Native review (RDD) evidence — Kitty + gitui + delta (`191c1e1`)
 - Assessment base `8451461`, committed-only: tier **high** (install.sh process/shell), 390 lines. Consent **granted**.
