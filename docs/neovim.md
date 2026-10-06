@@ -67,6 +67,19 @@ Comandos: `:LazyExtras` (activar extras), `:LazyHealth` (diagnóstico de la inst
 no está activado aquí y lazygit tampoco está instalado. Para git usa gitui: `gu` o
 `Cmd+Shift+R` en Kitty (ver `docs/gitui.md`).
 
+## Markdown
+
+El extra `lazyvim.plugins.extras.lang.markdown` (activado en `nvim/lazyvim.json`) incluye dos
+plugins, ya fijados en `nvim/lazy-lock.json`
+(https://www.lazyvim.org/extras/lang/markdown):
+
+| Plugin | Qué hace | Cómo se usa |
+|---|---|---|
+| `render-markdown.nvim` | Renderiza el Markdown dentro del buffer (encabezados, listas, tablas, bloques de código) | `Espacio u m` activa o desactiva el renderizado |
+| `markdown-preview.nvim` | Vista previa en vivo en el navegador | `Espacio c p` (solo en archivos Markdown) la abre o la cierra; también `:MarkdownPreview` y `:MarkdownPreviewStop` |
+
+`Espacio c p` ejecuta `:MarkdownPreviewToggle`, que alterna entre abrir y cerrar la vista previa.
+
 ## Ancho del explorador y de los paneles
 
 ### Paneles
