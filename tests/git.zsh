@@ -23,7 +23,9 @@ gcfg() { env -i HOME="$home" PATH="/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/b
 
 # An existing identity must survive.
 print -r -- '[user]
-	name = Test User' > "$home/.gitconfig"
+	name = Test User
+[core]
+	editor = vim' > "$home/.gitconfig"
 
 run_install --dry-run >/dev/null 2>&1
 [[ -z $(gcfg --get-all include.path) ]] && pass "dry-run adds no include" || fail "dry-run adds no include"
@@ -32,6 +34,10 @@ run_install >/dev/null 2>&1 || fail "first install exits 0"
 run_install >/dev/null 2>&1 || fail "second install exits 0"
 n=$(gcfg --get-all include.path | grep -Fxc "$tmp/repo/git/gitconfig")
 [[ $n == 1 ]] && pass "include path present exactly once after two runs" || fail "include path present exactly once after two runs" "count=$n"
+# gitui prefers core.editor over $EDITOR; the include (appended last) must win over a
+# user's older `editor = vim` so `e` opens Neovim everywhere.
+ed=$(gcfg --includes --get core.editor)
+[[ $ed == nvim ]] && pass "core.editor resolves to nvim through the include" || fail "core.editor resolves to nvim through the include" "core.editor='$ed'"
 [[ $(gcfg user.name) == "Test User" ]] && pass "existing identity preserved" || fail "existing identity preserved"
 [[ $(gcfg --includes core.pager) == delta ]] && pass "delta pager effective through the include" || fail "delta pager effective through the include"
 [[ -L $home/.config/kitty && $(readlink "$home/.config/kitty") == "$tmp/repo/kitty" ]] \

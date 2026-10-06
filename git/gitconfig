@@ -2,6 +2,9 @@
 # identity. delta: https://dandavison.github.io/delta/get-started.html
 [core]
 	pager = delta
+	# gitui reads core.editor before VISUAL/EDITOR; keep it in sync with zsh/zshenv.
+	# install.sh --with-tools installs neovim, so nvim is present wherever this is linked.
+	editor = nvim
 
 [interactive]
 	diffFilter = delta --color-only
