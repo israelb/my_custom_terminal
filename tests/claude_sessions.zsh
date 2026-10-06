@@ -3,7 +3,7 @@
 source "${0:A:h}/_lib.zsh"
 
 require_files "$REPO"/bin/{claude-sessions,kitty-run}
-cs="$cs"
+cs="$REPO/bin/claude-sessions"
 
 for f in "$REPO"/bin/*(.N); do
   if out=$(zsh -n "$f" 2>&1); then pass "syntax ${f:t}"; else fail "syntax ${f:t}" "$out"; fi
