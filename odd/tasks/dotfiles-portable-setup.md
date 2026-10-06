@@ -83,6 +83,11 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
       non-trivial files). Checks: new `tests/nvim.zsh`, extended `tests/install.zsh` and `tests/git.zsh`
       RED->GREEN, shellcheck, dry-run in a scratch HOME. Commit: ad12058.
 
+- [x] T12 Spanish help guides and resizing: `docs/gitui.md`, `docs/neovim.md` (each with an "Ancho" section),
+      linked from README and KEYS.md; KEYS.md Paneles row for `start_resizing_window`; `kitty.conf`
+      `map cmd+alt+r start_resizing_window`; `nvim/lua/plugins/explorer.lua` (snacks explorer width example).
+      Route: delegated writer. Checks: tests/docs.zsh, kitty.zsh, nvim.zsh RED->GREEN. Commits: 4179c36, 19c35a7.
+
 - [ ] T6 Review follow-ups (non-blocking; none fixed yet):
       - R4-001 install.sh `--with-tools` failures swallowed by `&&` + `set -e`.
       - R2-001 startup median hard-coded to index 2 while RUNS=3.
@@ -166,6 +171,13 @@ portable dotfiles repo with an idempotent installer, tests, and a README.
 - Headless sync form: `nvim --headless "+Lazy! sync" +qa` (https://lazy.folke.io/usage; the bang waits for completion).
 - Keymaps listed in KEYS.md confirmed on https://www.lazyvim.org/keymaps: `<leader>e`, `<leader><space>`, `<leader>/`, `<leader>qq`, `K`, `gd`, `<leader>l`, `<leader>cm`, `<leader>cf`. The `<leader>gg` lazygit map is not in the core table, so it is not listed.
 - Not verified (needs nvim with network): plugin download, Treesitter parser compilation, that `catppuccin-mocha` applies, `:LazyHealth`, the real headless sync.
+
+### T12
+- RED first: `tests/docs.zsh` -> `FAIL  required file missing: docs/gitui.md`; `tests/kitty.zsh` -> `FAIL  cmd+alt+r starts interactive window resize`; `tests/nvim.zsh` -> `FAIL  required file missing: nvim/lua/plugins/explorer.lua`. GREEN: `bash tests/run.sh` -> `RESULT: all tests passed`.
+- Verified from source: gitui `key_list.rs` (help is `h`; no `j/k` by default; `c` opens the commit box, `Ctrl+d` confirms; `Shift+D` discards a file, `d` only diff lines; `w` toggles focus between the two Status lists; no pane-resize key). KEYS.md gitui table corrected accordingly.
+- Explorer is snacks.nvim (lock has snacks, no neo-tree): `opts.picker.sources.explorer.layout.layout = { width = 40, min_width = 40 }` (sidebar preset, snacks `docs/picker.md`; `min_width` must change too).
+- Kitty resize mode letters (kittens/resize_window/main.go; the docs only say "follow the on-screen instructions"): `w` wider, `n` narrower, `t` taller, `s` shorter, `r` reset, `Esc`/`q` quit, Ctrl = double step. `cmd+r` is already a macOS default.
+- Not verified: Kitty and nvim UI not exercised; `Espacio g g` needs the `util.gitui` extra (not enabled).
 
 ## Native review (RDD) evidence — nvm layout notice (`401f9f7`)
 - Assessment base `1318133`, committed-only: tier **high** (shell scripting in tests/nvm.zsh), 84 lines. Consent **granted**.
