@@ -22,4 +22,11 @@ done
 # The omz bundler alias `be` must not be shadowed by this repo.
 if grep -Eq '^\s*(alias be=|function be\b|be\(\))' "$REPO"/zsh/*.zsh; then fail "be is not redefined"; else pass "be is not redefined"; fi
 
+# EDITOR must point at an installed command (gitui's `e` key and git use it).
+ed=$(zsh -f -c 'source "'"$REPO"'/zsh/env.zsh"; print -r -- $EDITOR' 2>/dev/null)
+[[ -n $ed ]] && command -v "${ed%% *}" >/dev/null 2>&1 && pass "EDITOR resolves to an installed command ($ed)" || fail "EDITOR resolves to an installed command" "EDITOR='$ed'"
+if command -v nvim >/dev/null 2>&1; then
+  [[ $ed == nvim ]] && pass "EDITOR prefers nvim when installed" || fail "EDITOR prefers nvim when installed" "EDITOR='$ed'"
+fi
+
 finish

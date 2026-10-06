@@ -63,6 +63,7 @@ El panel de vista previa muestra el directorio, el id de la sesión y los tres p
 | `c` | Commit (escribe el mensaje, `Enter` para confirmar) |
 | `d` | Descartar el cambio seleccionado (pide confirmación) |
 | `D` | Descartar **todos** los cambios sin stage (pide confirmación) |
+| `e` | Abrir el archivo seleccionado en `$EDITOR` (Neovim); al salir de él (`:q`) vuelves a gitui |
 | `q` | Salir (cierra el panel o el overlay) |
 
 gitui se refresca solo cuando Claude Code escribe archivos (`--watcher`).

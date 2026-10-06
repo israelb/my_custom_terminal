@@ -3,7 +3,7 @@
 #
 #   ./install.sh                 link zshenv/zprofile/zshrc, ~/.config/kitty, ~/.config/gitui and bin/* into ~/.local/bin, add the git include
 #   ./install.sh --dry-run       print what would happen, change nothing
-#   ./install.sh --with-tools    also brew install fzf zoxide eza powerlevel10k gitui git-delta,
+#   ./install.sh --with-tools    also brew install fzf zoxide eza powerlevel10k gitui git-delta neovim,
 #                                the kitty cask and MesloLGS NF fonts
 #   ./install.sh --uninstall     remove the links/include and restore the newest backups
 #
@@ -18,7 +18,7 @@ BACKUP_GLOB_PREFIX="$HOME/.dotfiles-backup-"
 LINKS=("zshenv:.zshenv" "zprofile:.zprofile" "zshrc:.zshrc")
 # repo bin/ scripts linked into ~/.local/bin (Kitty launches them by bare name)
 BIN_SCRIPTS=(kitty-run claude-sessions)
-BREW_FORMULAE=(fzf zoxide eza powerlevel10k gitui git-delta)
+BREW_FORMULAE=(fzf zoxide eza powerlevel10k gitui git-delta neovim)
 BREW_CASKS=(kitty)
 GITCONFIG_INCLUDE="$DOTFILES_DIR/git/gitconfig"
 # Fonts recommended by the Powerlevel10k README ("Manual font installation"),
