@@ -7,6 +7,7 @@ function ksh() { kubectl exec "$@" -it -- /bin/sh; }
 function klogs() { kubectl logs "$@" }
 function kdp() { kubectl delete pod "$@" }
 function kde() { kubectl describe pod "$@" }
+function kpp() { kubectl get pods -n platform "$@" }
 
 function kfallback() {
   # Pick the first pod whose name starts with the given prefix and open a shell in it.
