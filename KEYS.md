@@ -22,6 +22,14 @@ Guías detalladas: [docs/gitui.md](docs/gitui.md), [docs/neovim.md](docs/neovim.
 | `Cmd+W` | Cerrar la ventana o pestaña actual (por defecto de Kitty) |
 | `Cmd+Option+S` | Guardar las pestañas abiertas como sesión. Escribe `default.conf` cuando lo pida para que se restauren al siguiente arranque |
 
+### Copiar y pegar
+
+| Teclas | Acción |
+|---|---|
+| Seleccionar con el ratón | Copia al portapapeles automáticamente (`copy_on_select clipboard`); pega con `Cmd+V` |
+| `Shift` + arrastrar | Selecciona dentro de Neovim o gitui, que capturan el ratón; también copia al soltar |
+| Doble clic / triple clic | Selecciona una palabra / una línea entera |
+
 ### Paneles
 
 | Teclas | Acción |
