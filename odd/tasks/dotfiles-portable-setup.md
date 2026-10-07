@@ -303,3 +303,8 @@ Run `./install.sh` on the real HOME (then `./install.sh --with-tools`), fill `zs
 - `map cmd+e` (vsplit) and `map cmd+alt+e` (overlay) launch `kitty-run nvim` in the current project, mirroring gitui's Cmd+G / Cmd+Shift+R. Cmd+E verified free in the effective Kitty keymap (Kitty's default `open_url_with_hints` is ctrl+shift+e). RED→GREEN in `tests/kitty.zsh`; documented in KEYS.md and docs/neovim.md.
 - RDD base `455fd64`, tier high (shell in tests), consent granted, lineage `review-5adb94ca6f8c8b3d`, **approved without correction**, acknowledged. Boundary → `7af2618`.
 - Advisory (T6): R3-001/R2-001 assertions are existence-only and unanchored (a later `map cmd+e` would override silently); R3-002 bare `nvim` needs `--with-tools` (kitty-run already prints a clear hint if missing); R3-003 dashboard keys and gitui `e` handoff not asserted.
+
+## Neovim opens on the project tree (`3bb8574`) — review evidence
+- Cmd+E / Cmd+Alt+E now launch `kitty-run nvim .`; snacks explorer (`replace_netrw = true`, its default) takes the directory buffer and shows the tree instead of the LazyVim dashboard. Verified headlessly: `nvim .` → windows `snacks_layout_box, snacks_picker_list, snacks_picker_input`. RED→GREEN in tests/kitty.zsh (`\.$` anchor).
+- RDD base `7af2618`, tier high, consent granted, lineage `review-e9d9784f4e87d998`, **approved without correction**, acknowledged. Boundary → `3bb8574`.
+- Advisory (T6): R3-001/R4-001 behaviour depends on snacks' `replace_netrw` default, not asserted — add a headless nvim check to tests/nvim.zsh; R3-002 duplicate later `map` would override silently; R2-002 key notation (⌘ ⌥ glyphs) inconsistent between rows/docs — pending the user's answer on writing Option (⌥) instead of Alt.
