@@ -14,6 +14,16 @@ un menú de ayuda (which-key) listos para usar. Aquí se instala así:
 - Los servidores LSP y herramientas se instalan con Mason (`:Mason`).
 - El tema es Catppuccin Mocha (`nvim/lua/plugins/ui.lua`), igual que Kitty.
 
+## Abrir Neovim desde Kitty
+
+| Teclas | Acción |
+|---|---|
+| `Cmd+E` | Neovim en un panel a la derecha, en el directorio del proyecto actual |
+| `Cmd+Alt+E` | Neovim a pantalla completa (overlay); al salir con `:q` vuelves exactamente donde estabas |
+| `e` en gitui | Abre el archivo seleccionado en Neovim |
+
+Al abrirse sin archivo, LazyVim muestra su pantalla de inicio: `f` busca archivos, `r` recientes, `Espacio e` abre el explorador.
+
 ## Primeros pasos
 
 | Tecla | Acción |
