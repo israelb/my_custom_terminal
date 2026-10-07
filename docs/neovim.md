@@ -90,6 +90,41 @@ plugins, ya fijados en `nvim/lazy-lock.json`
 
 `Espacio c p` ejecuta `:MarkdownPreviewToggle`, que alterna entre abrir y cerrar la vista previa.
 
+## Git dentro de Neovim
+
+LazyVim trae **gitsigns** (marcas en el margen) y los selectores de git de **snacks**.
+
+**Bloques cambiados (gitsigns)** — las líneas añadidas, modificadas o borradas se marcan a la izquierda.
+
+| Tecla | Acción |
+|---|---|
+| `]h` / `[h` | Siguiente / anterior bloque cambiado |
+| `Espacio g h p` | Ver el cambio del bloque en línea |
+| `Espacio g h s` / `Espacio g h r` | Hacer stage / descartar el bloque |
+| `Espacio g h S` | Stage del archivo entero |
+| `Espacio g h u` | Deshacer el stage del bloque |
+| `Espacio g h b` | Blame de la línea (quién y en qué commit) |
+| `Espacio g h d` | Diff del archivo frente a lo confirmado |
+
+**Vistas del repositorio (snacks)**
+
+| Tecla | Acción |
+|---|---|
+| `Espacio g s` | Git status: archivos cambiados con vista previa del diff |
+| `Espacio g d` | Todos los bloques cambiados del repo |
+| `Espacio g l` / `Espacio g f` | Historial del repo / del archivo actual |
+| `Espacio g b` | Commit de la línea actual |
+| `Espacio g c` | **Cambiar de rama** (atajo de este repo): eliges la rama, por ejemplo `main`, y `Enter` |
+
+**Cuidado en el log (`Espacio g l`)**: `Enter` sobre un commit hace *checkout* de ese commit y te deja
+en "detached HEAD" (sin rama). Para solo mirar, recorre la lista con las flechas (la vista previa
+muestra el commit) y cierra con `Esc`. Si te pasa, vuelve con `Espacio g c` → `main`, o con
+`:!git switch main`.
+
+**Qué es "stage"**: marcar qué cambios entrarán en el próximo commit. Puedes elegir archivos enteros
+o bloques sueltos; lo que no esté en stage sigue en tus archivos sin confirmar. Para escribir el
+commit, gitui (`Cmd+G`) es lo más cómodo.
+
 ## Ancho del explorador y de los paneles
 
 ### Paneles

@@ -63,4 +63,11 @@ else
   print -r -- "  SKIP  nvim . explorer check (nvim or plugins not installed)"
 fi
 
+# <leader>gc opens the snacks git branches picker (switch branch, e.g. back to main).
+grep -q 'Snacks.picker.git_branches' "$REPO/nvim/lua/config/keymaps.lua" && pass "keymaps.lua defines the branch picker" || fail "keymaps.lua defines the branch picker"
+if [[ -n ${nvim_bin:-} && -d $HOME/.local/share/nvim/lazy/snacks.nvim ]]; then
+  km=$(cd "$REPO" && PATH="${nvim_bin:h}:$PATH" "$nvim_bin" --headless -c 'lua vim.api.nvim_exec_autocmds("User",{pattern="VeryLazy"}) vim.defer_fn(function() local m=vim.fn.maparg(" gc","n",false,true) io.stdout:write("KM="..(m.desc or "none").."\n") vim.cmd("qa!") end, 1500)' 2>&1 | grep '^KM=')
+  [[ $km == *Branch* ]] && pass "<leader>gc is mapped in a real nvim" || fail "<leader>gc is mapped in a real nvim" "$km"
+fi
+
 finish
