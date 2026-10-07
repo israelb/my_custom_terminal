@@ -298,3 +298,8 @@ Run `./install.sh` on the real HOME (then `./install.sh --with-tools`), fill `zs
 ## Native review (RDD) evidence — T12 guides + resize (`4179c36`, `19c35a7`, `27e9de8`, `455fd64`)
 - Base `dd8526d`, tier high (shell in tests/docs.zsh), 345 lines. Consent **granted**. Lineage `review-09b6a9d8b737504c`, 4 lenses, **approved without correction**, acknowledged. Boundary → `455fd64`.
 - Advisory (T6): WARNING R2-001/R3-001 `tests/nvim.zsh` explorer assertion greps bare words that the header comment already contains (vacuous); R3-003 width ≥ min_width rule not asserted; WARNING R3-002 `nvim/lazyvim.json` now carries LazyVim's runtime `news` state (rewritten by LazyVim on its own) — decide: keep committing it or strip the key; R2-004 `Ctrl+D` vs `Ctrl+d` casing inconsistency between KEYS.md and docs/gitui.md (uppercase means Shift elsewhere) — normalise to `Ctrl+d`.
+
+## Neovim hotkeys (`7af2618`) — review evidence
+- `map cmd+e` (vsplit) and `map cmd+alt+e` (overlay) launch `kitty-run nvim` in the current project, mirroring gitui's Cmd+G / Cmd+Shift+R. Cmd+E verified free in the effective Kitty keymap (Kitty's default `open_url_with_hints` is ctrl+shift+e). RED→GREEN in `tests/kitty.zsh`; documented in KEYS.md and docs/neovim.md.
+- RDD base `455fd64`, tier high (shell in tests), consent granted, lineage `review-5adb94ca6f8c8b3d`, **approved without correction**, acknowledged. Boundary → `7af2618`.
+- Advisory (T6): R3-001/R2-001 assertions are existence-only and unanchored (a later `map cmd+e` would override silently); R3-002 bare `nvim` needs `--with-tools` (kitty-run already prints a clear hint if missing); R3-003 dashboard keys and gitui `e` handoff not asserted.
