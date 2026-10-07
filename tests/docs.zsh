@@ -25,4 +25,10 @@ for g in gitui neovim; do
 done
 grep -Fq 'start_resizing_window' "$REPO/KEYS.md" && pass "KEYS.md documents start_resizing_window" || fail "KEYS.md documents start_resizing_window"
 
+# macOS notation: the Spanish guides name the modifier as on the keyboard (Option ⌥), never "Alt"
+# (kitty.conf keeps Kitty's own `alt` syntax). Words like "Alternativa" are not modifiers.
+alt_hits=$(grep -nE '(^|[^A-Za-z])Alt\+|`Alt`' "$REPO/KEYS.md" "$REPO/docs/gitui.md" "$REPO/docs/neovim.md" 2>/dev/null)
+[[ -z $alt_hits ]] && pass "guides write Option instead of Alt" || fail "guides write Option instead of Alt" "$alt_hits"
+grep -q 'Option (⌥)' "$REPO/KEYS.md" && pass "KEYS.md explains the Option (⌥) key" || fail "KEYS.md explains the Option (⌥) key"
+
 finish

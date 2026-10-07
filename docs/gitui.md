@@ -87,7 +87,7 @@ gitui **no permite redimensionar sus paneles**: no existe ninguna tecla ni opci�
 (no hay nada parecido en `key_list.rs`; el reparto entre lista y diff está fijo en el código).
 Alternativas:
 
-- **Agranda el panel de Kitty donde vive gitui.** Con `Cmd+Alt+R` (o `Cmd+R`) entras al modo
+- **Agranda el panel de Kitty donde vive gitui.** Con `Cmd+Option+R` (o `Cmd+R`) entras al modo
   de redimensionado de Kitty; ver la tabla *Paneles* de `KEYS.md`.
 - **Ábrelo a pantalla completa** con `Cmd+Shift+R` (overlay), o amplía el panel con
   `Cmd+Shift+Enter`.

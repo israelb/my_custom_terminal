@@ -2,7 +2,11 @@
 
 Todos los atajos de esta guía provienen de este repositorio (`kitty/kitty.conf`,
 `zsh/aliases.zsh`, `zsh/functions.zsh`) o de las teclas por defecto de las herramientas que
-instala. En macOS, `Alt` es la tecla Option.
+instala.
+
+Notación de teclas en Mac: `Cmd` = ⌘, `Option` = ⌥ (la tecla entre `Control` y `Cmd`), `Ctrl` = ⌃,
+`Shift` = ⇧. En `kitty/kitty.conf` la tecla Option se escribe `alt`, que es la sintaxis de Kitty;
+en estas guías siempre aparece como Option (⌥).
 
 Guías detalladas: [docs/gitui.md](docs/gitui.md), [docs/neovim.md](docs/neovim.md).
 
@@ -16,7 +20,7 @@ Guías detalladas: [docs/gitui.md](docs/gitui.md), [docs/neovim.md](docs/neovim.
 | `Cmd+1` … `Cmd+9` | Ir a la pestaña 1–9 |
 | `Cmd+Shift+]` / `Cmd+Shift+[` | Pestaña siguiente / anterior (por defecto de Kitty) |
 | `Cmd+W` | Cerrar la ventana o pestaña actual (por defecto de Kitty) |
-| `Cmd+Alt+S` | Guardar las pestañas abiertas como sesión. Escribe `default.conf` cuando lo pida para que se restauren al siguiente arranque |
+| `Cmd+Option+S` | Guardar las pestañas abiertas como sesión. Escribe `default.conf` cuando lo pida para que se restauren al siguiente arranque |
 
 ### Paneles
 
@@ -24,10 +28,10 @@ Guías detalladas: [docs/gitui.md](docs/gitui.md), [docs/neovim.md](docs/neovim.
 |---|---|
 | `Cmd+D` | Dividir en vertical (panel nuevo a la derecha, mismo directorio) |
 | `Cmd+Shift+D` | Dividir en horizontal (panel nuevo abajo, mismo directorio) |
-| `Cmd+Alt+←` / `→` / `↑` / `↓` | Enfocar el panel en esa dirección |
+| `Cmd+Option+←` / `→` / `↑` / `↓` | Enfocar el panel en esa dirección |
 | `Cmd+]` / `Cmd+[` | Panel siguiente / anterior, cíclico (por defecto de Kitty) |
 | `Cmd+Shift+Enter` | Alternar el layout `stack`: amplía el panel enfocado a pantalla completa; otra vez para volver a los paneles |
-| `Cmd+Alt+R` o `Cmd+R` (`start_resizing_window`) | Redimensionar el panel enfocado de forma interactiva: `W` más ancho, `N` más estrecho, `T` más alto, `S` más bajo, `R` restablecer, `Esc` o `Q` para salir; con `Ctrl` pulsado el paso es doble. `Cmd+R` y `Ctrl+Shift+R` son las teclas por defecto de Kitty; `Cmd+Alt+R` es la tecla extra de este repo (`Cmd+Shift+R` es el overlay de revisión). Alternativa rápida: `Cmd+Shift+Enter` (zoom) |
+| `Cmd+Option+R` o `Cmd+R` (`start_resizing_window`) | Redimensionar el panel enfocado de forma interactiva: `W` más ancho, `N` más estrecho, `T` más alto, `S` más bajo, `R` restablecer, `Esc` o `Q` para salir; con `Ctrl` pulsado el paso es doble. `Cmd+R` y `Ctrl+Shift+R` son las teclas por defecto de Kitty; `Cmd+Option+R` es la tecla extra de este repo (`Cmd+Shift+R` es el overlay de revisión). Alternativa rápida: `Cmd+Shift+Enter` (zoom) |
 | Clic y arrastrar | Enfocar un panel con el ratón; arrastrar el borde entre paneles lo redimensiona |
 
 ### Ayudantes de git y Claude Code
@@ -38,7 +42,7 @@ Guías detalladas: [docs/gitui.md](docs/gitui.md), [docs/neovim.md](docs/neovim.
 | `Cmd+Shift+G` | Nueva pestaña ya dividida: shell a la izquierda, gitui a la derecha |
 | `Cmd+Shift+R` | **Overlay de revisión**: gitui a pantalla completa sobre tu trabajo; `q` te devuelve exactamente donde estabas |
 | `Cmd+E` | Abrir **Neovim** en un panel a la derecha con el árbol del proyecto actual (`:q` lo cierra) |
-| `Cmd+Alt+E` | Abrir **Neovim** a pantalla completa (overlay) con el árbol del proyecto; `:q` te devuelve donde estabas |
+| `Cmd+Option+E` | Abrir **Neovim** a pantalla completa (overlay) con el árbol del proyecto; `:q` te devuelve donde estabas |
 | `Cmd+Shift+C` | **Selector de sesiones de Claude Code** de todos los proyectos (ver teclas de fzf más abajo). `Enter` abre la sesión en una pestaña nueva, en el directorio de su proyecto |
 | `Cmd+Shift+E` | Copiar una referencia `@ruta#L42`: Kitty resalta cada `ruta:línea` en pantalla, pulsa la letra mostrada y pégala en el prompt de Claude Code |
 

@@ -53,4 +53,14 @@ grep -Fq 'sources' "$ex" && grep -Fq 'explorer' "$ex" && pass "explorer.lua targ
 # We use gitui, not lazygit: the installer must not require it.
 grep -qi lazygit "$REPO/install.sh" && fail "install.sh does not require lazygit" || pass "install.sh does not require lazygit"
 
+# Cmd+E / Cmd+Option+E run `nvim .`: the snacks explorer must take over the directory buffer
+# (replace_netrw, a snacks default) so the project tree shows instead of the dashboard.
+nvim_bin=$(command -v nvim 2>/dev/null); for c in /opt/homebrew/bin/nvim /usr/local/bin/nvim; do [[ -z $nvim_bin && -x $c ]] && nvim_bin=$c; done
+if [[ -n $nvim_bin && -d $HOME/.local/share/nvim/lazy/snacks.nvim ]]; then
+  fts=$(cd "$REPO" && PATH="${nvim_bin:h}:$PATH" "$nvim_bin" --headless . -c 'lua vim.defer_fn(function() local t={} for _,w in ipairs(vim.api.nvim_list_wins()) do t[#t+1]=vim.bo[vim.api.nvim_win_get_buf(w)].filetype end io.stdout:write("FTS="..table.concat(t,",").."\n") vim.cmd("qa!") end, 3000)' 2>&1 | grep '^FTS=')
+  [[ $fts == *snacks_picker_list* ]] && pass "nvim . opens the snacks explorer tree" || fail "nvim . opens the snacks explorer tree" "$fts"
+else
+  print -r -- "  SKIP  nvim . explorer check (nvim or plugins not installed)"
+fi
+
 finish

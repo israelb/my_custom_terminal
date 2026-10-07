@@ -96,17 +96,17 @@ your project tabs after a restart, and one key for a gitui split. Config:
 | `Cmd+Shift+G` | new tab in the current directory, already split: shell left, gitui right |
 | `Cmd+T` | new tab in the current directory |
 | `Cmd+D` / `Cmd+Shift+D` | vertical / horizontal split (Cmd+Shift+D replaces kitty's close_window default) |
-| `Cmd+Alt+arrows` | move between splits |
+| `Cmd+Option+arrows` | move between splits |
 | `Cmd+Shift+Enter` | zoom the active split (stack layout), again to restore |
 | `Cmd+1` .. `Cmd+9` | go to tab N |
 | `Cmd+Shift+R` | review overlay: `gitui --watcher` over the current window |
 | `Cmd+Shift+C` | Claude Code session picker (fzf) in an overlay |
 | `Cmd+Shift+E` | pick a `file:line` on screen and copy `@path#Lline` |
-| `Cmd+Alt+S` | save the current tabs and splits as a session file |
+| `Cmd+Option+S` | save the current tabs and splits as a session file |
 
 - **Restore tabs**: kitty has no automatic save-on-quit. `startup_session`
   loads `kitty/sessions/default.conf` at every start. Open your project tabs,
-  press `Cmd+Alt+S`, enter `default.conf`; the file is written into the repo
+  press `Cmd+Option+S`, enter `default.conf`; the file is written into the repo
   (it holds your project paths, so review it before committing).
   See https://sw.kovidgoyal.net/kitty/sessions/.
 - **Claude Code session picker**: `Cmd+Shift+C` (or `cs` in a shell) lists the
