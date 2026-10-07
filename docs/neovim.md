@@ -18,11 +18,11 @@ un menú de ayuda (which-key) listos para usar. Aquí se instala así:
 
 | Teclas | Acción |
 |---|---|
-| `Cmd+E` | Neovim en un panel a la derecha, en el directorio del proyecto actual |
-| `Cmd+Alt+E` | Neovim a pantalla completa (overlay); al salir con `:q` vuelves exactamente donde estabas |
+| `Cmd+E` | Neovim en un panel a la derecha, con el árbol del proyecto actual abierto |
+| `Cmd+Alt+E` (`⌘ ⌥ E`) | Neovim a pantalla completa (overlay) con el árbol del proyecto; al salir con `:q` vuelves exactamente donde estabas |
 | `e` en gitui | Abre el archivo seleccionado en Neovim |
 
-Al abrirse sin archivo, LazyVim muestra su pantalla de inicio: `f` busca archivos, `r` recientes, `Espacio e` abre el explorador.
+Ambos atajos lanzan `nvim .`: al abrir un directorio, el explorador de snacks lo toma (`replace_netrw = true`) y ves el árbol del proyecto. Si abres `nvim` sin argumentos desde la terminal verás la pantalla de inicio de LazyVim (`f` busca archivos, `r` recientes); el árbol se abre con `Espacio e`.
 
 ## Primeros pasos
 

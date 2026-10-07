@@ -58,7 +58,7 @@ source "$REPO/zsh/aliases.zsh"
 [[ ${aliases[cs]} == 'claude-sessions' ]] && pass "alias cs -> claude-sessions" || fail "alias cs -> claude-sessions"
 
 # Neovim hotkeys, mirroring the gitui ones (Cmd+G split / Cmd+Shift+R overlay).
-grep -qE '^map cmd\+e +launch --location=vsplit --cwd=current .*kitty-run nvim' "$conf" && pass "cmd+e opens nvim in a split" || fail "cmd+e opens nvim in a split"
-grep -qE '^map cmd\+alt\+e +launch --type=overlay --cwd=current .*kitty-run nvim' "$conf" && pass "cmd+alt+e opens nvim in an overlay" || fail "cmd+alt+e opens nvim in an overlay"
+grep -qE '^map cmd\+e +launch --location=vsplit --cwd=current .*kitty-run nvim \.$' "$conf" && pass "cmd+e opens nvim on the project dir in a split" || fail "cmd+e opens nvim on the project dir in a split"
+grep -qE '^map cmd\+alt\+e +launch --type=overlay --cwd=current .*kitty-run nvim \.$' "$conf" && pass "cmd+alt+e opens nvim on the project dir in an overlay" || fail "cmd+alt+e opens nvim on the project dir in an overlay"
 
 finish

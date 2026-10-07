@@ -37,8 +37,8 @@ Guías detalladas: [docs/gitui.md](docs/gitui.md), [docs/neovim.md](docs/neovim.
 | `Cmd+G` | Abrir **gitui** en un panel a la derecha, en el proyecto actual |
 | `Cmd+Shift+G` | Nueva pestaña ya dividida: shell a la izquierda, gitui a la derecha |
 | `Cmd+Shift+R` | **Overlay de revisión**: gitui a pantalla completa sobre tu trabajo; `q` te devuelve exactamente donde estabas |
-| `Cmd+E` | Abrir **Neovim** en un panel a la derecha, en el proyecto actual (`:q` lo cierra) |
-| `Cmd+Alt+E` | Abrir **Neovim** a pantalla completa (overlay); `:q` te devuelve donde estabas |
+| `Cmd+E` | Abrir **Neovim** en un panel a la derecha con el árbol del proyecto actual (`:q` lo cierra) |
+| `Cmd+Alt+E` | Abrir **Neovim** a pantalla completa (overlay) con el árbol del proyecto; `:q` te devuelve donde estabas |
 | `Cmd+Shift+C` | **Selector de sesiones de Claude Code** de todos los proyectos (ver teclas de fzf más abajo). `Enter` abre la sesión en una pestaña nueva, en el directorio de su proyecto |
 | `Cmd+Shift+E` | Copiar una referencia `@ruta#L42`: Kitty resalta cada `ruta:línea` en pantalla, pulsa la letra mostrada y pégala en el prompt de Claude Code |
 
