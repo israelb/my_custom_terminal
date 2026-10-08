@@ -18,7 +18,7 @@ cp "$REPO/install.sh" "$tmp/repo/"
 cp -R "$REPO/zsh" "$REPO/git" "$REPO/kitty" "$REPO/gitui" "$REPO/nvim" "$tmp/repo/"
 rm -f "$tmp/repo/zsh/local.zsh"
 home="$tmp/home"
-run_install() { env -i HOME="$home" PATH="/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin" bash "$tmp/repo/install.sh" "$@"; }
+run_install() { env -i HOME="$home" DOTFILES_OS=darwin PATH="/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin" bash "$tmp/repo/install.sh" "$@"; }
 gcfg() { env -i HOME="$home" PATH="/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin" git config --global "$@"; }
 
 # An existing identity must survive.

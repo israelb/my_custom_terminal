@@ -7,6 +7,10 @@
 #                                the kitty cask and MesloLGS NF fonts, then sync the Neovim plugins headless
 #   ./install.sh --uninstall     remove the links/include and restore the newest backups
 #
+# OS: macOS (darwin), WSL2 and plain Linux are detected; override with DOTFILES_OS=darwin|wsl|linux.
+# On WSL2/Linux --with-tools uses apt (sudo), clones powerlevel10k, and only notes the tools apt lacks;
+# WSL2 skips the kitty link and the fonts (install MesloLGS NF on the Windows side).
+#
 # Idempotent: re-running changes nothing once everything is linked.
 # Existing non-matching targets are moved to ~/.dotfiles-backup-<timestamp>/.
 set -euo pipefail
@@ -28,13 +32,34 @@ GITCONFIG_INCLUDE="$DOTFILES_DIR/git/gitconfig"
 FONT_BASE_URL="https://github.com/romkatv/powerlevel10k-media/raw/master"
 FONT_FILES=("MesloLGS NF Regular.ttf" "MesloLGS NF Bold.ttf" "MesloLGS NF Italic.ttf" "MesloLGS NF Bold Italic.ttf")
 
+# apt packages for --with-tools on Linux/WSL (fd-find is exposed as `fd`, see link_fd).
+APT_PACKAGES=(zsh git curl unzip build-essential fzf zoxide ripgrep fd-find neovim fontconfig)
+P10K_DIR="$HOME/powerlevel10k"
+
+# darwin, wsl or linux. DOTFILES_OS overrides detection so tests never depend on the host.
+detect_os() {
+  case "${DOTFILES_OS:-}" in
+    darwin | wsl | linux) printf '%s' "$DOTFILES_OS"; return ;;
+    "") ;;
+    *) printf 'error: invalid DOTFILES_OS: %s (use darwin, wsl or linux)\n' "$DOTFILES_OS" >&2; return 1 ;;
+  esac
+  if [[ "$(uname -s)" == Darwin ]]; then
+    printf darwin
+  elif [[ -n ${WSL_DISTRO_NAME:-} ]] || grep -qi microsoft /proc/version 2>/dev/null; then
+    printf wsl
+  else
+    printf linux
+  fi
+}
+OS="$(detect_os)" || exit 2
+
 DRY_RUN=0
 WITH_TOOLS=0
 UNINSTALL=0
 BACKUP_DIR=""
 
 usage() {
-  sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 log() { printf '%s\n' "$*"; }
@@ -120,6 +145,10 @@ create_local() {
 
 install_tools() {
   local pkg
+  if [[ $OS != darwin ]]; then
+    install_tools_apt
+    return
+  fi
   if ! command -v brew >/dev/null 2>&1; then
     if ((DRY_RUN)); then
       log "note: Homebrew not found; a real run would stop here"
@@ -148,6 +177,51 @@ install_tools() {
   sync_nvim_plugins
 }
 
+# Ubuntu/Debian (WSL2 and plain Linux): apt for what it ships, a clone for powerlevel10k,
+# a note for the tools that have no reliable apt package.
+install_tools_apt() {
+  if ! ((DRY_RUN)) && ! command -v apt-get >/dev/null 2>&1; then
+    log "error: apt-get not found; --with-tools supports Debian/Ubuntu only" >&2
+    return 1
+  fi
+  act "sudo apt-get update"
+  ((DRY_RUN)) || sudo apt-get update
+  act "sudo apt-get install -y ${APT_PACKAGES[*]}"
+  ((DRY_RUN)) || sudo apt-get install -y "${APT_PACKAGES[@]}"
+  link_fd
+  if [[ -d $P10K_DIR ]]; then
+    log "ok: powerlevel10k already cloned in $P10K_DIR"
+  else
+    act "git clone --depth=1 https://github.com/romkatv/powerlevel10k.git $P10K_DIR"
+    ((DRY_RUN)) || git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "$P10K_DIR"
+  fi
+  log "note: eza is not installed automatically; see https://github.com/eza-community/eza/blob/main/INSTALL.md"
+  log "note: gitui is not installed automatically; see https://github.com/gitui-org/gitui#installation"
+  log "note: git-delta is not installed automatically; see https://dandavison.github.io/delta/installation.html"
+  log "note: tree-sitter-cli is not installed automatically; install it with npm or cargo (https://github.com/tree-sitter/tree-sitter)"
+  log "note: apt's neovim may be older than LazyVim needs; see https://github.com/neovim/neovim/blob/master/INSTALL.md"
+  install_fonts
+  sync_nvim_plugins
+}
+
+# Debian names the binary fdfind; expose it as `fd` in ~/.local/bin (idempotent).
+link_fd() {
+  local dst="$HOME/.local/bin/fd"
+  if [[ -e $dst || -L $dst ]]; then
+    log "ok: $dst already exists"
+    return
+  fi
+  if ! ((DRY_RUN)) && ! command -v fdfind >/dev/null 2>&1; then
+    log "note: fdfind not on PATH; skipping the fd link"
+    return
+  fi
+  act "link $dst -> fdfind"
+  if ! ((DRY_RUN)); then
+    mkdir -p "$HOME/.local/bin"
+    ln -s "$(command -v fdfind)" "$dst"
+  fi
+}
+
 # Install LazyVim and its plugins now so the first interactive `nvim` is instant.
 # `Lazy! sync` waits until done (bang), per https://lazy.folke.io/usage.
 sync_nvim_plugins() {
@@ -167,6 +241,12 @@ sync_nvim_plugins() {
 
 install_fonts() {
   local font dir="$HOME/Library/Fonts" url tmp_file
+  if [[ $OS == wsl ]]; then
+    log "note: install the MesloLGS NF fonts on the Windows side and select them in Windows Terminal; skipping fonts here"
+    return
+  elif [[ $OS == linux ]]; then
+    dir="$HOME/.local/share/fonts"
+  fi
   for font in "${FONT_FILES[@]}"; do
     if [[ -e $dir/$font ]]; then
       log "ok: font $font already installed"
@@ -186,6 +266,12 @@ install_fonts() {
       fi
     fi
   done
+  if [[ $OS == linux ]]; then
+    if command -v fc-cache >/dev/null 2>&1 || ((DRY_RUN)); then
+      act "fc-cache -f"
+      ((DRY_RUN)) || fc-cache -f
+    fi
+  fi
 }
 
 # Newest backup directory that contains the given file name, or nothing.
@@ -247,7 +333,7 @@ main() {
 
   if ((UNINSTALL)); then
     for pair in "${LINKS[@]}"; do uninstall_one "${pair%%:*}" "${pair##*:}"; done
-    uninstall_dir kitty .config/kitty
+    [[ $OS == wsl ]] || uninstall_dir kitty .config/kitty
     uninstall_dir gitui .config/gitui
     uninstall_dir nvim .config/nvim
     for pair in "${BIN_SCRIPTS[@]}"; do uninstall_dir "bin/$pair" ".local/bin/$pair"; done
@@ -260,7 +346,11 @@ main() {
   fi
 
   for pair in "${LINKS[@]}"; do link_one "${pair%%:*}" "${pair##*:}"; done
-  link_dir kitty .config/kitty
+  if [[ $OS == wsl ]]; then
+    log "note: skipping kitty config on WSL2 (Windows Terminal is the terminal there)"
+  else
+    link_dir kitty .config/kitty
+  fi
   link_dir gitui .config/gitui
   link_dir nvim .config/nvim
   for pair in "${BIN_SCRIPTS[@]}"; do link_dir "bin/$pair" ".local/bin/$pair"; done

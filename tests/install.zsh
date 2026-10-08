@@ -16,7 +16,7 @@ rm -f "$tmp/repo/zsh/local.zsh"
 
 home="$tmp/home"
 mkdir -p "$home"
-run_install() { env -i HOME="$home" PATH="/usr/bin:/bin:/usr/sbin:/sbin" bash "$tmp/repo/install.sh" "$@"; }
+run_install() { env -i HOME="$home" DOTFILES_OS=darwin PATH="/usr/bin:/bin:/usr/sbin:/sbin" bash "$tmp/repo/install.sh" "$@"; }
 
 # Pre-existing regular files must be backed up, not destroyed.
 print -r -- "old zshrc" > "$home/.zshrc"
