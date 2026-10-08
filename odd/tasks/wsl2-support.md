@@ -36,9 +36,9 @@ macOS behavior.
   `/usr/bin/nvim` and `~/.local/bin/nvim`, tools.zsh finds p10k in `~/powerlevel10k` or
   `$ZSH_CUSTOM/themes/powerlevel10k`, nvm notice names the right installer per OS (macOS text
   unchanged). Route: delegated writer. Checks: tests RED->GREEN, existing suite, shellcheck. Commit: be073de.
-- [ ] T2 install.sh: OS detection (darwin, wsl, linux), apt branch for `--with-tools` on
+- [x] T2 install.sh: OS detection (darwin, wsl, linux), apt branch for `--with-tools` on
   Linux/WSL, fonts and kitty skipped on WSL with a note, Darwin dry-run unchanged.
-  Route: delegated writer. Checks: tests/install.zsh RED->GREEN, dry-run with fake `uname`.
+  Route: delegated writer. Checks: tests/install.zsh RED->GREEN, dry-run with fake `uname`. Commits: d590720, follow-up fix below.
 - [ ] T3 `zsh/wsl.zsh`: WSL-only helpers loaded from zshrc when `WSL_DISTRO_NAME` is set
   (`open`/`explorer`, `clip`, `winpath`, `git` that uses `git.exe` under `/mnt/<drive>`,
   engine launchers by path override in `local.zsh`). Route: delegated writer.
@@ -65,5 +65,18 @@ macOS behavior.
 - Decisions: tests/nvm.zsh injects `OSTYPE=darwin24.0` so the macOS text assertion is host-independent;
   EDITOR order asserted on the literal candidate line (fixed paths cannot be sandboxed).
 
+### T2
+- Commits: d590720 (install.sh + tests, 178+/5-), then `fix(tests)` for the secrets.zsh guard. Route: delegated writer.
+- RED: 24 FAIL in new tests/install_os.zsh (wsl/linux assertions); darwin assertions were already green.
+  GREEN: 0 FAIL, suite green after the follow-up.
+- Defect found by the parent spot check: the writer reported all green, but `tests/secrets.zsh` only scans
+  git-tracked files, so the untracked `install_os.zsh` was not checked until commit; it flagged adjacent
+  quoted literals at line 14. Fixed with a heredoc. Lesson: run the suite again after committing new tests.
+- Darwin byte-identity: `--dry-run`, `--dry-run --with-tools`, `--dry-run --uninstall` re-captured by the
+  parent and diffed against the pre-change capture: identical.
+- Not verified: a real apt run and `/proc/version` autodetect (no Linux host); `DOTFILES_OS` override covers tests.
+- Decisions: `DOTFILES_OS=darwin|wsl|linux` override (invalid value exits 2); apt neovim may be too old for LazyVim,
+  so a `note:` is printed; powerlevel10k cloned to `~/powerlevel10k`; eza/gitui/git-delta/tree-sitter-cli get a `note:`.
+
 ## Next step
-T2.
+T3.
