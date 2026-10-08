@@ -32,10 +32,10 @@ macOS behavior.
   500 authored lines). RDD: user-owned switch, not toggled here.
 
 ## Tasks
-- [ ] T1 Runtime OS awareness: zprofile probes Linuxbrew, zshenv EDITOR candidates add
+- [x] T1 Runtime OS awareness: zprofile probes Linuxbrew, zshenv EDITOR candidates add
   `/usr/bin/nvim` and `~/.local/bin/nvim`, tools.zsh finds p10k in `~/powerlevel10k` or
   `$ZSH_CUSTOM/themes/powerlevel10k`, nvm notice names the right installer per OS (macOS text
-  unchanged). Route: delegated writer. Checks: tests RED->GREEN, existing suite, shellcheck.
+  unchanged). Route: delegated writer. Checks: tests RED->GREEN, existing suite, shellcheck. Commit: be073de.
 - [ ] T2 install.sh: OS detection (darwin, wsl, linux), apt branch for `--with-tools` on
   Linux/WSL, fonts and kitty skipped on WSL with a note, Darwin dry-run unchanged.
   Route: delegated writer. Checks: tests/install.zsh RED->GREEN, dry-run with fake `uname`.
@@ -57,5 +57,13 @@ macOS behavior.
 - Explorer map: macOS assumptions by file, install.sh structure and affected tests recorded in
   this session; key constraint list is under Constraints above.
 
+### T1
+- Commit: be073de. Route: delegated writer (5 files, 96+/7-).
+- RED: 6 failures in new tests/os_runtime.zsh (linuxbrew probe, EDITOR order, 3 p10k locations,
+  non-darwin nvm notice). GREEN: 12 assertions pass; `tests/run.sh` all passed incl. shellcheck
+  (parent spot check re-run).
+- Decisions: tests/nvm.zsh injects `OSTYPE=darwin24.0` so the macOS text assertion is host-independent;
+  EDITOR order asserted on the literal candidate line (fixed paths cannot be sandboxed).
+
 ## Next step
-T1.
+T2.
