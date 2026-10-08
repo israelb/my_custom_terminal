@@ -1,0 +1,61 @@
+# Feature: wsl2-support
+
+## Objective
+Make the dotfiles work on Windows through WSL2 (Ubuntu) with zsh, Windows Terminal as the
+terminal, and interop with Windows-side Godot, Unity and Blender, without changing any
+macOS behavior.
+
+## Problem
+- Everything outside the zsh modules assumes macOS/Homebrew: `install.sh` (brew only, fonts in
+  `~/Library/Fonts`, kitty cask), `zsh/zprofile` (no Linuxbrew probe), `zsh/zshenv` (EDITOR
+  candidates miss `/usr/bin/nvim`), `zsh/tools.zsh` (p10k only under Homebrew, nvm notice says
+  "brew install nvm").
+- There is no OS detection anywhere; macOS paths are safe only through existence guards.
+- No WSL guidance: Windows project drives (`/mnt/c`, `/mnt/d`), `.exe` interop, git strategy
+  for engine projects, `.wslconfig`, Windows Terminal profile.
+
+## Scope (authorized)
+- Repo root: `/Users/developer/src/personal/my_custom_terminal`, branch `feat/wsl2-support`.
+- Edit `install.sh`, `zsh/*`, `tests/*`, `README.md`, add `docs/wsl2.md` and `windows-terminal/`.
+- Do NOT modify files under `$HOME`; do NOT touch the kitty/iterm2/nvim/gitui content beyond
+  what a task names. No push, PR or merge.
+
+## Constraints
+- macOS behavior is frozen: every existing test stays green and Darwin `--dry-run` output of
+  `install.sh --with-tools` stays byte-identical (tests/install.zsh:81 greps it).
+- `zsh/zshenv` runs no external commands (no `uname`); use `$OSTYPE` or file tests there.
+- Artifacts in English; `docs/wsl2.md` is Spanish like the other guides in `docs/`.
+- TDD: plain zsh tests under `tests/` via `tests/run.sh`, plus shellcheck. No Linux/WSL host
+  here: Linux behavior is tested by injecting fake `OSTYPE`, `WSL_DISTRO_NAME`, PATH and HOME.
+- README keeps the headings required by tests/docs.zsh.
+- Delivery strategy: `single-pr` (personal repo that pushes straight to main; forecast about
+  500 authored lines). RDD: user-owned switch, not toggled here.
+
+## Tasks
+- [ ] T1 Runtime OS awareness: zprofile probes Linuxbrew, zshenv EDITOR candidates add
+  `/usr/bin/nvim` and `~/.local/bin/nvim`, tools.zsh finds p10k in `~/powerlevel10k` or
+  `$ZSH_CUSTOM/themes/powerlevel10k`, nvm notice names the right installer per OS (macOS text
+  unchanged). Route: delegated writer. Checks: tests RED->GREEN, existing suite, shellcheck.
+- [ ] T2 install.sh: OS detection (darwin, wsl, linux), apt branch for `--with-tools` on
+  Linux/WSL, fonts and kitty skipped on WSL with a note, Darwin dry-run unchanged.
+  Route: delegated writer. Checks: tests/install.zsh RED->GREEN, dry-run with fake `uname`.
+- [ ] T3 `zsh/wsl.zsh`: WSL-only helpers loaded from zshrc when `WSL_DISTRO_NAME` is set
+  (`open`/`explorer`, `clip`, `winpath`, `git` that uses `git.exe` under `/mnt/<drive>`,
+  engine launchers by path override in `local.zsh`). Route: delegated writer.
+  Checks: tests RED->GREEN with fake env, macOS shell unaffected.
+- [ ] T4 Docs and Windows side: README "Windows (WSL2)" section, `docs/wsl2.md` (install,
+  `.wslconfig` mirrored networking, project drives, git strategy, engine interop),
+  `windows-terminal/` settings fragment. Route: delegated writer. Checks: tests/docs.zsh.
+
+## Acceptance criteria
+- `tests/run.sh` passes on macOS with all new tests.
+- Darwin `install.sh --dry-run --with-tools` output identical to the baseline.
+- Fake-WSL runs of install dry-run, zshenv, zprofile and `wsl.zsh` behave as documented.
+
+## Progress / evidence
+- Baseline: `tests/run.sh` all passed on `main` (c3cb3a9) before any change.
+- Explorer map: macOS assumptions by file, install.sh structure and affected tests recorded in
+  this session; key constraint list is under Constraints above.
+
+## Next step
+T1.
