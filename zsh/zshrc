@@ -20,6 +20,9 @@ for _module in env path tools aliases functions; do
 done
 unset _module
 
+# WSL2-only helpers (open, winpath, git on Windows drives, engine launchers).
+[[ -n $WSL_DISTRO_NAME && -r $DOTFILES_ZSH/wsl.zsh ]] && source "$DOTFILES_ZSH/wsl.zsh"
+
 # Machine-specific values and secrets (git-ignored). Loaded last so it can
 # override anything above.
 [[ -r $DOTFILES_ZSH/local.zsh ]] && source "$DOTFILES_ZSH/local.zsh"
