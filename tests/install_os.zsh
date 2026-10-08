@@ -10,8 +10,10 @@ trap 'rm -rf "$tmp"' EXIT
 
 mkdir -p "$tmp/fakebin" "$tmp/calls"
 for c in sudo apt apt-get brew fc-cache; do
-  print -r -- "#!/bin/sh
-echo \"$c \$*\" >> \"$tmp/calls/log\"" > "$tmp/fakebin/$c"
+  cat > "$tmp/fakebin/$c" <<STUB
+#!/bin/sh
+echo "$c \$*" >> "$tmp/calls/log"
+STUB
   chmod +x "$tmp/fakebin/$c"
 done
 
