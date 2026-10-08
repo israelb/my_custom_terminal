@@ -9,6 +9,7 @@ original single-file `.zshrc` (see [Tests](#tests) to measure yours).
 See [KEYS.md](KEYS.md) for the keyboard cheat sheet (Kitty, gitui, fzf, Claude Code, aliases) — written in Spanish at the owner's request.
 See [docs/gitui.md](docs/gitui.md) for the gitui guide (tabs, review flow, why its panes cannot be resized) — in Spanish.
 See [docs/neovim.md](docs/neovim.md) for the Neovim/LazyVim guide (keys, panel and explorer width) — in Spanish.
+See [docs/wsl2.md](docs/wsl2.md) for Windows with WSL2 (Godot, Unity, Blender, git strategy, `.wslconfig`) — in Spanish.
 
 ## Structure
 
@@ -23,15 +24,17 @@ zsh/
   p10k.zsh          Powerlevel10k prompt configuration
   aliases.zsh       python, f5, rspec wrapper, kube aliases
   functions.zsh     kstp/kbash/ksh/klogs/kdp/kde/kfallback
+  wsl.zsh           WSL2 only: open/clip, git.exe on Windows drives, godot/blender/unity launchers
   local.zsh.example template for secrets and machine-specific values
 kitty/              Kitty config, theme, startup session (linked to ~/.config/kitty)
 git/gitconfig       delta pager settings, included from ~/.gitconfig
 nvim/               Neovim config: LazyVim starter plus extras (linked to ~/.config/nvim)
-docs/               Spanish help guides for gitui and Neovim/LazyVim
+docs/               Spanish help guides for gitui, Neovim/LazyVim and Windows (WSL2)
+windows-terminal/   Windows Terminal fragment (Catppuccin Mocha) and .wslconfig example
 iterm2/             how to move iTerm2 settings + a default profile as JSON
 backup/             masked snapshots of the ORIGINAL config (see backup/MASKED.md)
 tests/              zsh test scripts and tests/run.sh
-install.sh          idempotent installer
+install.sh          idempotent installer (macOS, WSL2 and Linux)
 ```
 
 Load order in `zshrc`: `env`, `path`, `tools`, `aliases`, `functions`, then
@@ -62,6 +65,32 @@ anywhere: `zshrc` resolves its own real path through the symlink.
 the config (see [Prompt (Powerlevel10k)](#prompt-powerlevel10k)); nothing in the
 config activates fzf, zoxide or eza yet, so add their `eval`/`init` lines to
 `zsh/tools.zsh` when you want them.
+
+## Windows (WSL2)
+
+Supported through WSL2 (Ubuntu) with zsh and Windows Terminal; Godot, Unity and
+Blender stay Windows apps. Not tested on a real Windows host: the behavior is
+covered by tests with fake `WSL_DISTRO_NAME`, `OSTYPE` and `PATH`.
+
+1. Enable WSL2 and install Ubuntu: `wsl --install -d Ubuntu` (PowerShell, admin).
+2. Clone inside WSL, never under `/mnt`: `git clone <this repo> ~/src/my_custom_terminal`.
+3. Run `./install.sh --with-tools` (apt, asks for `sudo`).
+4. Install the MesloLGS NF fonts on Windows (WSL cannot provide them).
+5. Copy `windows-terminal/fragment.json` to
+   `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\my_custom_terminal\`
+   and `windows-terminal/wslconfig.example` to `%UserProfile%\.wslconfig`
+   (see `windows-terminal/README.md`).
+6. Set `GODOT_EXE`, `BLENDER_EXE` and `UNITY_EXE` in `zsh/local.zsh`
+   (template: `zsh/local.zsh.example`) to use the `godot`, `blender` and `unity` launchers.
+
+`install.sh` picks the OS itself (`darwin`, `wsl`, `linux`); force it with
+`DOTFILES_OS=darwin|wsl|linux`. On WSL it skips the kitty link, Homebrew and the
+fonts, uses apt for the tools, and only prints a note for what apt lacks
+(`eza`, `gitui`, `git-delta`, `tree-sitter-cli`). macOS behavior is unchanged.
+
+Git: repos on `/mnt/c` or `/mnt/d` use Git for Windows through the `git` function in
+`zsh/wsl.zsh`; repos inside WSL use WSL git. Details, engine examples, mirrored
+networking and troubleshooting: [docs/wsl2.md](docs/wsl2.md) (Spanish).
 
 ## Prompt (Powerlevel10k)
 
@@ -259,6 +288,7 @@ shellcheck install.sh
 | `tests/claude_sessions.zsh` | `bin/claude-sessions` list/resolve/preview on fixtures; `kitty-run` guard |
 | `tests/git.zsh` | gitconfig keys; include added once and removed on uninstall; kitty and nvim links |
 | `tests/nvim.zsh` | `nvim/` Lua files compile (skipped without nvim); extras in `lazyvim.json`; Treesitter parsers |
+| `tests/windows.zsh` | Windows Terminal fragment is valid and matches `kitty/theme.conf`; `.wslconfig` example; WSL2 docs |
 | `tests/docs.zsh` | this README has the required sections and real paths |
 
 `STARTUP_BUDGET=0.9 bash tests/run.sh` loosens the startup budget on a slow machine.
