@@ -39,10 +39,10 @@ macOS behavior.
 - [x] T2 install.sh: OS detection (darwin, wsl, linux), apt branch for `--with-tools` on
   Linux/WSL, fonts and kitty skipped on WSL with a note, Darwin dry-run unchanged.
   Route: delegated writer. Checks: tests/install.zsh RED->GREEN, dry-run with fake `uname`. Commits: d590720, follow-up fix below.
-- [ ] T3 `zsh/wsl.zsh`: WSL-only helpers loaded from zshrc when `WSL_DISTRO_NAME` is set
+- [x] T3 `zsh/wsl.zsh`: WSL-only helpers loaded from zshrc when `WSL_DISTRO_NAME` is set
   (`open`/`explorer`, `clip`, `winpath`, `git` that uses `git.exe` under `/mnt/<drive>`,
   engine launchers by path override in `local.zsh`). Route: delegated writer.
-  Checks: tests RED->GREEN with fake env, macOS shell unaffected.
+  Checks: tests RED->GREEN with fake env, macOS shell unaffected. Commit: a845347.
 - [ ] T4 Docs and Windows side: README "Windows (WSL2)" section, `docs/wsl2.md` (install,
   `.wslconfig` mirrored networking, project drives, git strategy, engine interop),
   `windows-terminal/` settings fragment. Route: delegated writer. Checks: tests/docs.zsh.
@@ -78,5 +78,14 @@ macOS behavior.
 - Decisions: `DOTFILES_OS=darwin|wsl|linux` override (invalid value exits 2); apt neovim may be too old for LazyVim,
   so a `note:` is printed; powerlevel10k cloned to `~/powerlevel10k`; eza/gitui/git-delta/tree-sitter-cli get a `note:`.
 
+### T3
+- Commit: a845347 (4 files, 177+). Route: delegated writer.
+- RED: 16 FAIL against an empty zsh/wsl.zsh in new tests/wsl.zsh. GREEN: full suite green after commit
+  (parent re-ran it; guards that scan tracked files now cover the new files).
+- macOS safety: tests source the real zshrc without WSL_DISTRO_NAME and assert git/open/godot/winpath are undefined.
+- Decisions: loader is one guarded line in zshrc before local.zsh; `git` routes to `git.exe` under
+  `$WSL_WINDOWS_MOUNT_ROOT/<letter>` (default /mnt); engine launchers read GODOT_EXE, BLENDER_EXE, UNITY_EXE at call time.
+- Not verified: real WSL host (wslpath, wslview, explorer.exe, git.exe); everything ran against fakes.
+
 ## Next step
-T3.
+T4.
