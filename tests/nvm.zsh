@@ -17,7 +17,7 @@ stub='nvm() { print real-nvm "$@"; }'
 run_case() {
   env -i HOME="$tmp/home" PATH="/usr/bin:/bin" TERM=dumb ZSH="$tmp/omz" \
     HOMEBREW_PREFIX="$1" NVM_DIR="$2" \
-    zsh -f -i -c "source '$REPO/zsh/tools.zsh'; $3" >"$tmp/out" 2>"$tmp/err"
+    zsh -f -i -c "OSTYPE=darwin24.0; source '$REPO/zsh/tools.zsh'; $3" >"$tmp/out" 2>"$tmp/err"
 }
 
 # A: Homebrew layout wins, no notice.

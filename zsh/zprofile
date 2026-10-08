@@ -1,7 +1,7 @@
 # ~/.zprofile -> symlink to this file. Read by login shells only, before zshrc.
 
-# Homebrew (Apple Silicon first, then Intel).
-for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+# Homebrew (Apple Silicon first, then Intel, then Linuxbrew for Linux/WSL2).
+for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
   if [[ -x $_brew ]]; then
     eval "$("$_brew" shellenv)"
     break
