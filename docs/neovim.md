@@ -40,6 +40,32 @@ Ambos atajos lanzan `nvim .`: al abrir un directorio, el explorador de snacks lo
 Neovim arranca en **modo normal**: las letras son comandos, no texto. Si algo raro pasa,
 `Esc` y vuelves a un estado conocido.
 
+## Qué hace `q` (y por qué "se cierra y ya no responde")
+
+`q` **no es un atajo global para salir**. Su efecto depende de la ventana en la que estés:
+
+| Dónde estás | Qué pasa con `q` |
+|---|---|
+| Explorador de archivos (`Espacio e`) | **Cierra el explorador** (su lista de archivos). |
+| Ayuda (`:help`), lista de errores (`:copen`), notificaciones, `:checkhealth`, `:Lazy` | Cierra esa ventana y borra su buffer. |
+| Un archivo normal (código, markdown) | **No cierra nada.** `q` inicia o detiene la grabación de una macro: verás `recording @q` abajo. |
+
+Por eso el caso típico es este: pulsas `q` en el explorador, se cierra, y el foco queda en un
+archivo normal. Ahí `q` ya no hace lo que esperas (si lo pulsas, empieza a grabar una macro).
+Esto no es un fallo: es el comportamiento de cada ventana.
+
+**Para salir de verdad usa siempre:**
+
+- `:q` cierra la ventana actual. Si es la última, sale de Neovim (avisa si hay cambios sin guardar).
+- `:qa` cierra todo. `:wqa` guarda todo y cierra. `:qa!` cierra sin guardar.
+- `Espacio q q` cierra LazyVim entero (sin guardar avisa igual).
+
+**Para cerrar solo el explorador** sin tocar el archivo: `Espacio e` (alterna). `q` también lo cierra.
+
+**Grabar macros** (raro al principio): `q` + letra empieza, `q` termina. Ejemplo: `qa` …
+acciones … `q`, y después `@a` repite. Si ves `recording @a`, estás grabando: pulsa `q`
+para parar antes de hacer otra cosa.
+
 ## Teclas de LazyVim
 
 Lista oficial: https://www.lazyvim.org/keymaps. La tecla líder es `Espacio`; pulsarla y
@@ -52,9 +78,9 @@ esperar muestra el menú which-key.
 | `Espacio Espacio` / `Espacio f f` | Buscar archivos |
 | `Espacio /` / `Espacio s g` | Buscar texto en el proyecto (grep) |
 | `Shift+h` / `Shift+l` | Buffer anterior / siguiente |
-| `Espacio b d` | Cerrar el buffer actual |
+| `Espacio b d` | Cerrar el buffer actual (no la ventana) |
 | `Ctrl+s` | Guardar |
-| `Espacio q q` | Salir de todo |
+| `Espacio q q` | Salir de todo (cierra LazyVim) |
 | `Espacio -` / `Espacio \|` | Dividir hacia abajo / hacia la derecha |
 | `Ctrl+h` `j` `k` `l` | Moverse entre paneles |
 | `Ctrl+↑` `↓` `←` `→` | **Redimensionar** el panel (ver la sección siguiente) |
