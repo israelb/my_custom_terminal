@@ -43,9 +43,9 @@ macOS behavior.
   (`open`/`explorer`, `clip`, `winpath`, `git` that uses `git.exe` under `/mnt/<drive>`,
   engine launchers by path override in `local.zsh`). Route: delegated writer.
   Checks: tests RED->GREEN with fake env, macOS shell unaffected. Commit: a845347.
-- [ ] T4 Docs and Windows side: README "Windows (WSL2)" section, `docs/wsl2.md` (install,
+- [x] T4 Docs and Windows side: README "Windows (WSL2)" section, `docs/wsl2.md` (install,
   `.wslconfig` mirrored networking, project drives, git strategy, engine interop),
-  `windows-terminal/` settings fragment. Route: delegated writer. Checks: tests/docs.zsh.
+  `windows-terminal/` settings fragment. Route: delegated writer. Checks: tests/docs.zsh. Commits: a39144b, 801bdd8.
 
 ## Acceptance criteria
 - `tests/run.sh` passes on macOS with all new tests.
@@ -87,5 +87,21 @@ macOS behavior.
   `$WSL_WINDOWS_MOUNT_ROOT/<letter>` (default /mnt); engine launchers read GODOT_EXE, BLENDER_EXE, UNITY_EXE at call time.
 - Not verified: real WSL host (wslpath, wslview, explorer.exe, git.exe); everything ran against fakes.
 
+### T4
+- Commits: a39144b (fragment.json, wslconfig.example, windows-terminal/README, tests/windows.zsh), 801bdd8 (README, docs/wsl2.md).
+  Route: delegated writer (6 files, 398+/2-; docs push it past the 400-line heuristic).
+- RED: tests/windows.zsh aborted on the missing fragment (single failure via `require_files`). GREEN: 8 assertions;
+  parent re-ran the full suite: all passed. `git diff --stat main...HEAD -- kitty iterm2 nvim gitui git bin` is empty.
+- Sources: Microsoft docs for Windows Terminal JSON fragment extensions and WSL `.wslconfig` (mirrored networking needs
+  Windows 11 22H2+). Fragments only carry `profiles` and `schemes`, so `copyOnSelect` is documented as a manual snippet.
+- Not verified: any real Windows host; the Ubuntu profile GUID is from Microsoft's docs and only fits a profile named `Ubuntu`.
+
+### Native review (branch c3cb3a9..HEAD)
+- Assessed tier: high (install.sh process/shell signals; 20 files, 956 lines). Consent granted, 4 lenses, approved, acknowledged
+  (lineage review-82f6e506e4d2f8d1, authority burned). No blocking findings.
+- Advisory follow-ups (non-blocking, not done): R3-apt-missing-dryrun and R4-apt-partial-failure (WARNING, install.sh apt path:
+  missing `apt-get` handling in dry-run, partial apt failure), plus suggestions on the `fd` link trust/dangling link,
+  `git` routing when `$PWD` is a symlink, an unguarded `$DOTFILES_ZSH` in zshrc:24, and comment wording.
+
 ## Next step
-T4.
+Owner decisions: push the branch / open a PR (not done), and try on a real WSL2 host.
