@@ -14,7 +14,7 @@ typeset -U path PATH
 # kitty-run (a zsh script) without an interactive shell, so only ~/.zshenv is read.
 # No external commands (zshenv rule): test the usual install paths, prefer Neovim,
 # and export an absolute path so gitui can exec it without a shell or a full PATH.
-for _ed in /opt/homebrew/bin/nvim /usr/local/bin/nvim /usr/bin/vim /usr/local/bin/vim; do
+for _ed in /opt/homebrew/bin/nvim /usr/local/bin/nvim /usr/bin/nvim $HOME/.local/bin/nvim /usr/bin/vim /usr/local/bin/vim; do
   if [[ -x $_ed ]]; then export EDITOR=$_ed; break; fi
 done
 unset _ed

@@ -1,0 +1,9 @@
+# Copy to %UserProfile%\.wslconfig (for example C:\Users\<USER>\.wslconfig), then run
+# `wsl --shutdown` in PowerShell and open the distro again. Applies to every WSL 2 distro.
+# Mirrored networking needs Windows 11 22H2 or newer.
+[wsl2]
+networkingMode=mirrored
+
+# Optional limits. The defaults are 50% of the RAM and all logical processors.
+# memory=8GB
+# processors=4

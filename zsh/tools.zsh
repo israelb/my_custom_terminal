@@ -1,10 +1,18 @@
 # Tool integrations: oh-my-zsh, nvm (lazy), rbenv, uv, ngrok.
 
 # --- oh-my-zsh --------------------------------------------------------------
-# Prompt: Powerlevel10k (Homebrew formula `powerlevel10k`) when installed, else
-# the plain robbyrussell theme. oh-my-zsh gets an empty theme for p10k and the
+# Prompt: Powerlevel10k when installed, else the plain robbyrussell theme. Lookup
+# order: the Homebrew formula `powerlevel10k`, then a git clone in ~/powerlevel10k
+# (Linux/WSL2), then the oh-my-zsh custom themes dir. oh-my-zsh gets an empty theme for p10k and the
 # theme is sourced after oh-my-zsh, as the p10k README prescribes.
 _p10k_theme="${HOMEBREW_PREFIX:-/opt/homebrew}/share/powerlevel10k/powerlevel10k.zsh-theme"
+if [[ ! -r $_p10k_theme ]]; then
+  for _p10k_alt in "$HOME/powerlevel10k/powerlevel10k.zsh-theme" \
+                   "${ZSH_CUSTOM:-$ZSH/custom}/themes/powerlevel10k/powerlevel10k.zsh-theme"; do
+    [[ -r $_p10k_alt ]] && { _p10k_theme=$_p10k_alt; break; }
+  done
+  unset _p10k_alt
+fi
 if [[ -r $_p10k_theme ]]; then
   ZSH_THEME=""
 else
@@ -69,7 +77,13 @@ if [[ -s $_nvm_brew/nvm.sh ]]; then
 elif [[ -s $NVM_DIR/nvm.sh ]]; then
   _nvm_src="$NVM_DIR/nvm.sh"
   _nvm_comp="$NVM_DIR/bash_completion"
-  [[ -o interactive ]] && print -u2 -r -- 'nvm: loaded from $NVM_DIR; on macOS the Homebrew install is recommended (brew install nvm) - see README "nvm"'
+  if [[ -o interactive ]]; then
+    if [[ $OSTYPE == darwin* ]]; then
+      print -u2 -r -- 'nvm: loaded from $NVM_DIR; on macOS the Homebrew install is recommended (brew install nvm) - see README "nvm"'
+    else
+      print -u2 -r -- 'nvm: loaded from $NVM_DIR; on this OS the upstream installer is recommended (https://github.com/nvm-sh/nvm) - see README "nvm"'
+    fi
+  fi
 fi
 if [[ -n ${_nvm_src-} ]]; then
   nvm() {

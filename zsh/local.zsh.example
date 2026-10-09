@@ -11,3 +11,8 @@
 
 # Postman mock server host for yoda.
 # export YODA_POSTMAN_HOST="<YODA_POSTMAN_HOST>"
+
+# WSL2 only: Windows engine executables used by the godot / blender / unity launchers.
+# export GODOT_EXE="</mnt/c/path/to/Godot.exe>"
+# export BLENDER_EXE="/mnt/c/Program Files/Blender Foundation/Blender 4.2/blender.exe"
+# export UNITY_EXE="</mnt/c/Program Files/Unity/Hub/Editor/<VERSION>/Editor/Unity.exe>"
