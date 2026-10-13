@@ -6,6 +6,9 @@ conf="$REPO/kitty/kitty.conf"
 
 grep -Eq '^font_family +MesloLGS NF$' "$conf" && pass "font_family is MesloLGS NF" || fail "font_family is MesloLGS NF"
 grep -Eq '^enabled_layouts +.*splits' "$conf" && pass "enabled_layouts includes splits" || fail "enabled_layouts includes splits"
+grep -Eq '^map +cmd\+n +new_os_window_with_cwd$' "$conf" \
+  && pass "cmd+n opens a new OS window in the current cwd" \
+  || fail "cmd+n opens a new OS window in the current cwd"
 line=$(grep -E '^map +cmd\+g +launch ' "$conf")
 if [[ $line == *--location=vsplit* && $line == *--cwd=current* && $line == *'gitui --watcher'* ]]; then
   pass "cmd+g opens gitui --watcher in a vsplit in the current cwd"
