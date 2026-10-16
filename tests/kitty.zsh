@@ -18,6 +18,9 @@ grep -Eq '^tab_activity_symbol +.+' "$conf" \
 grep -Eq '^tab_title_template +.*\{activity_symbol\}' "$conf" \
   && pass "tab_title_template places the activity symbol" \
   || fail "tab_title_template places the activity symbol"
+grep -Eq '^tab_title_template +.*\{fmt\.fg\.red\}\{activity_symbol\}\{fmt\.fg\.tab\}' "$conf" \
+  && pass "activity symbol is colored red and the tab color is restored" \
+  || fail "activity symbol is colored red and the tab color is restored"
 line=$(grep -E '^map +cmd\+g +launch ' "$conf")
 if [[ $line == *--location=vsplit* && $line == *--cwd=current* && $line == *'gitui --watcher'* ]]; then
   pass "cmd+g opens gitui --watcher in a vsplit in the current cwd"
