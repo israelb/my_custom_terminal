@@ -12,6 +12,12 @@ grep -Eq '^map +cmd\+n +new_os_window_with_cwd$' "$conf" \
 grep -Eq '^tab_title_template +.*\{index\}' "$conf" \
   && pass "tab titles show the goto_tab number" \
   || fail "tab titles show the goto_tab number"
+grep -Eq '^tab_activity_symbol +.+' "$conf" \
+  && pass "tab_activity_symbol marks tabs with unfocused activity" \
+  || fail "tab_activity_symbol marks tabs with unfocused activity"
+grep -Eq '^tab_title_template +.*\{activity_symbol\}' "$conf" \
+  && pass "tab_title_template places the activity symbol" \
+  || fail "tab_title_template places the activity symbol"
 line=$(grep -E '^map +cmd\+g +launch ' "$conf")
 if [[ $line == *--location=vsplit* && $line == *--cwd=current* && $line == *'gitui --watcher'* ]]; then
   pass "cmd+g opens gitui --watcher in a vsplit in the current cwd"
