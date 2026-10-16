@@ -19,7 +19,9 @@ Guías detalladas: [docs/gitui.md](docs/gitui.md), [docs/neovim.md](docs/neovim.
 | `Cmd+T` | Nueva pestaña en el directorio actual |
 | `Cmd+1` … `Cmd+9` | Ir a la pestaña 1–9 |
 | `Cmd+Shift+]` / `Cmd+Shift+[` | Pestaña siguiente / anterior (por defecto de Kitty) |
-| `Cmd+W` | Cerrar la ventana o pestaña actual (por defecto de Kitty) |
+| `Cmd+W` | Cerrar la **pestaña** completa, con todos sus paneles (Close Tab, por defecto de Kitty) |
+| `Ctrl+Shift+W` | Cerrar solo el **panel** enfocado (Close Window) |
+| `Cmd+Enter` | Abrir una **nueva ventana** (panel) dentro del tab (New Window) |
 | `Cmd+Option+S` | Guardar las pestañas abiertas como sesión. Escribe `default.conf` cuando lo pida para que se restauren al siguiente arranque |
 
 ### Copiar y pegar
