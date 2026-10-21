@@ -70,4 +70,13 @@ grep -qE '^map cmd\+alt\+e +launch --type=overlay --cwd=current .*kitty-run nvim
 # Selecting text with the mouse copies it to the macOS clipboard (no Cmd+C needed).
 grep -qE '^copy_on_select +clipboard$' "$conf" && pass "copy_on_select clipboard" || fail "copy_on_select clipboard"
 
+# Cmd+F: iTerm-style incremental search via the vendored kitty-kitten-search.
+require_files "$REPO"/kitty/kitty_search/{search.py,scroll_mark.py,LICENSE}
+line=$(grep -E '^map +cmd\+f +launch ' "$conf")
+if [[ $line == *--allow-remote-control* && $line == *'kitty +kitten kitty_search/search.py @active-kitty-window-id'* ]]; then
+  pass "cmd+f opens the incremental search kitten"
+else
+  fail "cmd+f opens the incremental search kitten" "$line"
+fi
+
 finish

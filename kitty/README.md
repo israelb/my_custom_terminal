@@ -30,6 +30,7 @@ contains your project paths).
 | `Cmd+Shift+R` | `launch --type=overlay` running `kitty-run gitui --watcher` |
 | `Cmd+Shift+C` | overlay running `kitty-run claude-sessions` |
 | `Cmd+Shift+E` | `kitten hints --type=linenum --program=@ --linenum-action=self @{path}#L{line}` |
+| `Cmd+F` | `launch --location=hsplit --allow-remote-control kitty +kitten kitty_search/search.py @active-kitty-window-id` (vendored, see `kitty_search/README.md`) |
 | `Cmd+Alt+S` | `save_as_session` (moved from `Cmd+Shift+S`; kitty treats Option as `alt`) |
 
 Decisions (sources: https://sw.kovidgoyal.net/kitty/launch/,

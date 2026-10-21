@@ -53,6 +53,7 @@ Guías detalladas: [docs/gitui.md](docs/gitui.md), [docs/neovim.md](docs/neovim.
 | `Cmd+Option+E` | Abrir **Neovim** a pantalla completa (overlay) con el árbol del proyecto; `:q` te devuelve donde estabas |
 | `Cmd+Shift+C` | **Selector de sesiones de Claude Code** de todos los proyectos (ver teclas de fzf más abajo). `Enter` abre la sesión en una pestaña nueva, en el directorio de su proyecto |
 | `Cmd+Shift+E` | Copiar una referencia `@ruta#L42`: Kitty resalta cada `ruta:línea` en pantalla, pulsa la letra mostrada y pégala en el prompt de Claude Code |
+| `Cmd+F` | Buscar en el historial como en iTerm: los resultados se resaltan mientras escribes; `↑`/`↓` saltan entre coincidencias, `Tab` alterna texto/regex, `Enter` cierra y deja la posición, `Esc` cierra y vuelve al final |
 
 Si gitui o el selector no están instalados, el panel muestra un aviso y espera una tecla en
 lugar de desaparecer (`bin/kitty-run`).
