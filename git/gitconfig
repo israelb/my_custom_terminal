@@ -3,8 +3,8 @@
 [core]
 	pager = delta
 	# gitui reads core.editor before VISUAL/EDITOR; keep it in sync with zsh/zshenv.
-	# install.sh --with-tools installs neovim, so nvim is present wherever this is linked.
-	editor = nvim
+	# VS Code's `code` CLI must be on PATH; --wait blocks until the tab is closed.
+	editor = code --wait
 
 [interactive]
 	diffFilter = delta --color-only

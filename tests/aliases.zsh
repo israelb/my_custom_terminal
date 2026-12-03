@@ -27,8 +27,11 @@ if grep -Eq '^\s*(alias be=|function be\b|be\(\))' "$REPO"/zsh/*.zsh; then fail 
 # a shell, so an absolute path is required. The minimal PATH mimics that launch environment.
 ed=$(env -i HOME="$HOME" PATH=/usr/bin:/bin zsh -f -c 'source "'"$REPO"'/zsh/zshenv"; print -r -- $EDITOR' 2>/dev/null)
 if [[ -n $ed && -x ${ed%% *} ]]; then pass "zshenv exports a runnable absolute EDITOR ($ed)"; else fail "zshenv exports a runnable absolute EDITOR" "EDITOR='$ed'"; fi
-if [[ -x /opt/homebrew/bin/nvim || -x /usr/local/bin/nvim ]]; then
-  if [[ $ed == */nvim ]]; then pass "EDITOR prefers nvim when installed"; else fail "EDITOR prefers nvim when installed" "EDITOR='$ed'"; fi
+if [[ -x /usr/local/bin/code || -x /opt/homebrew/bin/code || -x /usr/bin/code ]]; then
+  # --wait keeps git and gitui blocked until the file's tab is closed in VS Code.
+  if [[ $ed == */code\ --wait ]]; then pass "EDITOR prefers VS Code (code --wait) when installed"; else fail "EDITOR prefers VS Code (code --wait) when installed" "EDITOR='$ed'"; fi
+elif [[ -x /opt/homebrew/bin/nvim || -x /usr/local/bin/nvim ]]; then
+  if [[ $ed == */nvim ]]; then pass "EDITOR falls back to nvim without VS Code"; else fail "EDITOR falls back to nvim without VS Code" "EDITOR='$ed'"; fi
 fi
 vis=$(env -i HOME="$HOME" PATH=/usr/bin:/bin zsh -f -c 'source "'"$REPO"'/zsh/zshenv"; print -r -- $VISUAL' 2>/dev/null)
 if [[ $vis == "$ed" ]]; then pass "VISUAL mirrors EDITOR"; else fail "VISUAL mirrors EDITOR" "VISUAL='$vis'"; fi

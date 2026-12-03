@@ -42,7 +42,7 @@ Cambia de pestaña con `1` … `5`.
    - todo: `a`;
    - un *hunk*: dentro del diff, `Enter`; `n` / `p` saltan al siguiente / anterior *hunk*;
    - líneas sueltas: en el diff, selecciona con `Shift+↑` / `Shift+↓` y pulsa `s`.
-5. ¿Algo no te gusta? `e` abre el archivo en `$EDITOR` (Neovim); al salir (`:q`) vuelves a
+5. ¿Algo no te gusta? `e` abre el archivo en `$EDITOR` (VS Code); al cerrar la pestaña vuelves a
    gitui. Para tirar un cambio: `Shift+D` descarta el archivo seleccionado (pide confirmación).
 6. Commit: `c` abre el cuadro del mensaje, escribe el mensaje y confirma con `Ctrl+d`.
    (`c` solo **abre** el cuadro; `Ctrl+d` es la tecla `commit` que lo confirma.

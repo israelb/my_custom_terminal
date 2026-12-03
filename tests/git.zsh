@@ -35,9 +35,9 @@ run_install >/dev/null 2>&1 || fail "second install exits 0"
 n=$(gcfg --get-all include.path | grep -Fxc "$tmp/repo/git/gitconfig")
 [[ $n == 1 ]] && pass "include path present exactly once after two runs" || fail "include path present exactly once after two runs" "count=$n"
 # gitui prefers core.editor over $EDITOR; the include (appended last) must win over a
-# user's older `editor = vim` so `e` opens Neovim everywhere.
+# user's older `editor = vim` so `e` opens VS Code everywhere.
 ed=$(gcfg --includes --get core.editor)
-[[ $ed == nvim ]] && pass "core.editor resolves to nvim through the include" || fail "core.editor resolves to nvim through the include" "core.editor='$ed'"
+[[ $ed == "code --wait" ]] && pass "core.editor resolves to code --wait through the include" || fail "core.editor resolves to code --wait through the include" "core.editor='$ed'"
 [[ $(gcfg user.name) == "Test User" ]] && pass "existing identity preserved" || fail "existing identity preserved"
 [[ $(gcfg --includes core.pager) == delta ]] && pass "delta pager effective through the include" || fail "delta pager effective through the include"
 [[ -L $home/.config/kitty && $(readlink "$home/.config/kitty") == "$tmp/repo/kitty" ]] \

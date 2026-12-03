@@ -12,10 +12,19 @@ typeset -U path PATH
 # Editor for git, gitui's `e` key and anything else that honors $EDITOR. It lives
 # here (not in env.zsh) because programs launched by Kitty's `launch` run through
 # kitty-run (a zsh script) without an interactive shell, so only ~/.zshenv is read.
-# No external commands (zshenv rule): test the usual install paths, prefer Neovim,
-# and export an absolute path so gitui can exec it without a shell or a full PATH.
-for _ed in /opt/homebrew/bin/nvim /usr/local/bin/nvim /usr/bin/nvim $HOME/.local/bin/nvim /usr/bin/vim /usr/local/bin/vim; do
-  if [[ -x $_ed ]]; then export EDITOR=$_ed; break; fi
+# No external commands (zshenv rule): test the usual install paths, prefer VS Code,
+# fall back to Neovim, and export an absolute path so gitui can exec it without a
+# shell or a full PATH. `--wait` makes git and gitui block until the tab is closed;
+# without it git sees an empty commit message and aborts.
+unset _editor
+for _ed in /usr/local/bin/code /opt/homebrew/bin/code /usr/bin/code; do
+  if [[ -x $_ed ]]; then _editor="$_ed --wait"; break; fi
 done
-unset _ed
+if [[ -z $_editor ]]; then
+for _ed in /opt/homebrew/bin/nvim /usr/local/bin/nvim /usr/bin/nvim $HOME/.local/bin/nvim /usr/bin/vim /usr/local/bin/vim; do
+  if [[ -x $_ed ]]; then _editor=$_ed; break; fi
+done
+fi
+[[ -n $_editor ]] && export EDITOR=$_editor
+unset _ed _editor
 export VISUAL="$EDITOR"

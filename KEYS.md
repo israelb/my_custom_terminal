@@ -81,7 +81,7 @@ El panel de vista previa muestra el directorio, el id de la sesión y los tres p
 | `c` | Abrir el cuadro de commit (escribe el mensaje y confirma con `Ctrl+D`) |
 | `Shift+D` | Descartar el archivo seleccionado (pide confirmación) |
 | `d` | Descartar las líneas seleccionadas (solo dentro del diff) |
-| `e` | Abrir el archivo seleccionado en `$EDITOR` (Neovim); al salir de él (`:q`) vuelves a gitui |
+| `e` | Abrir el archivo seleccionado en `$EDITOR` (VS Code); al cerrar la pestaña vuelves a gitui |
 | `q` | Salir (cierra el panel o el overlay) |
 
 gitui se refresca solo cuando Claude Code escribe archivos (`--watcher`).

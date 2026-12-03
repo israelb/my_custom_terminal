@@ -20,14 +20,16 @@ out=$(env -i HOME="$tmp/home" PATH=/usr/bin:/bin TERM=dumb zsh -f -c "source '$R
 
 # --- zshenv: EDITOR candidate order -------------------------------------------
 line=${(M)${(f)"$(<"$REPO/zsh/zshenv")"}:#for _ed in*}
-expected='for _ed in /opt/homebrew/bin/nvim /usr/local/bin/nvim /usr/bin/nvim $HOME/.local/bin/nvim /usr/bin/vim /usr/local/bin/vim; do'
-[[ $line == $expected ]] && pass "EDITOR candidates in order (macOS first, Linux nvim before vim)" \
-  || fail "EDITOR candidates in order (macOS first, Linux nvim before vim)" "$line"
+expected='for _ed in /usr/local/bin/code /opt/homebrew/bin/code /usr/bin/code; do for _ed in /opt/homebrew/bin/nvim /usr/local/bin/nvim /usr/bin/nvim $HOME/.local/bin/nvim /usr/bin/vim /usr/local/bin/vim; do'
+[[ "$line" == "$expected" ]] && pass "EDITOR candidates in order (VS Code first, then macOS/Linux nvim before vim)" \
+  || fail "EDITOR candidates in order (VS Code first, then macOS/Linux nvim before vim)" "$line"
 
 mkdir -p "$tmp/edhome/.local/bin"
 print -r -- '#!/bin/sh' > "$tmp/edhome/.local/bin/nvim"; chmod +x "$tmp/edhome/.local/bin/nvim"
 ed=$(env -i HOME="$tmp/edhome" PATH=/usr/bin:/bin zsh -f -c "source '$REPO/zsh/zshenv'; print -r -- \$EDITOR")
-if [[ -x /opt/homebrew/bin/nvim || -x /usr/local/bin/nvim || -x /usr/bin/nvim ]]; then
+if [[ -x /usr/local/bin/code || -x /opt/homebrew/bin/code || -x /usr/bin/code ]]; then
+  [[ $ed == */code\ --wait ]] && pass "VS Code wins over every nvim candidate" || fail "VS Code wins over every nvim candidate" "$ed"
+elif [[ -x /opt/homebrew/bin/nvim || -x /usr/local/bin/nvim || -x /usr/bin/nvim ]]; then
   [[ $ed == */nvim && $ed != $tmp/* ]] && pass "system nvim still wins over ~/.local/bin/nvim" || fail "system nvim still wins over ~/.local/bin/nvim" "$ed"
 else
   [[ $ed == "$tmp/edhome/.local/bin/nvim" ]] && pass "EDITOR falls back to ~/.local/bin/nvim" || fail "EDITOR falls back to ~/.local/bin/nvim" "$ed"
