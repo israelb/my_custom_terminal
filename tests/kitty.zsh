@@ -79,4 +79,13 @@ else
   fail "cmd+f opens the incremental search kitten" "$line"
 fi
 
+# Claude Code hook: OSC 9;4 progress bar while the agent works; a silent no-op outside kitty or inside tmux.
+prog="$REPO/kitty/claude-progress.sh"
+require_files "$prog"
+[[ -x $prog ]] && pass "claude-progress.sh is executable" || fail "claude-progress.sh is executable"
+out=$(env -u KITTY_WINDOW_ID -u TMUX "$prog" on </dev/null 2>&1); rc=$?
+[[ $rc -eq 0 && -z $out ]] && pass "claude-progress.sh is a silent no-op outside kitty" || fail "claude-progress.sh is a silent no-op outside kitty" "rc=$rc out=$out"
+out=$(KITTY_WINDOW_ID=1 TMUX=/tmp/x "$prog" on </dev/null 2>&1); rc=$?
+[[ $rc -eq 0 && -z $out ]] && pass "claude-progress.sh is a silent no-op inside tmux" || fail "claude-progress.sh is a silent no-op inside tmux" "rc=$rc out=$out"
+
 finish
