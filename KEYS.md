@@ -38,6 +38,7 @@ Guías detalladas: [docs/gitui.md](docs/gitui.md), [docs/neovim.md](docs/neovim.
 |---|---|
 | `Cmd+D` | Dividir en vertical (panel nuevo a la derecha, mismo directorio) |
 | `Cmd+Shift+D` | Dividir en horizontal (panel nuevo abajo, mismo directorio) |
+| `Cmd+Enter` | Ventana nueva en el layout, en el mismo directorio del panel con foco |
 | `Cmd+Option+←` / `→` / `↑` / `↓` | Enfocar el panel en esa dirección |
 | `Cmd+]` / `Cmd+[` | Panel siguiente / anterior, cíclico (por defecto de Kitty) |
 | `Cmd+Shift+Enter` | Alternar el layout `stack`: amplía el panel enfocado a pantalla completa; otra vez para volver a los paneles |
