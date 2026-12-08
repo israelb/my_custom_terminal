@@ -38,4 +38,11 @@ Branch: `feat/install-component-menu` (from `origin/main`). Delivery: `single-pr
 - L6 T2: tests/install_menu.zsh RED (16 fails) then GREEN. The menu reads one answer per line; end of input cancels. The TTY check uses macOS `script -q /dev/null`. SC2088 is disabled only on `component_label`, because the `~` there is display text.
 - L7 T3: the `--help` assertion was RED, then the header and README were updated (`usage` now prints lines 2-19). Full suite and shellcheck pass.
 - L8 Independent verifier: PASS on S1-S7, no blockers. Five advisories. Fixed three (RED then GREEN): `--only` with an empty name (`zsh,`, `,zsh`, `zsh,,nvim`) now exits 2; names are split with `read -a`, so a wildcard such as `z?h` is never globbed; the first help line mentions the menu. Kept as baseline behavior: the tools toggle has no effect in uninstall mode, and `--only kitty --uninstall` on WSL is silent.
-- Next: native RDD review (assess = high), then push and open the PR (user decision).
+- L9 Native RDD review of origin/main..a484cda (assess: high, `shell_process`). The user granted consent. Lenses: risk, readability, reliability. Approved and acknowledged (lineage review-ebcd388649edbdaf, authority burned); review-risk had no findings. Non-blocking follow-ups:
+  - R2-001: the default component list is repeated as a literal.
+  - R2-002: `run_menu` reuses the variable `i`.
+  - R2-003: the empty `--only` guard relies on `set_only` exiting.
+  - R2-004 / R3-001: the TTY test counts as a pass on non-macOS hosts.
+  - R3-002: the `--menu --dry-run --uninstall` mode label says only "uninstall".
+  - R3-003: a repeated `--only` keeps only the last list.
+- Next: push the branch and open the PR (user decision); the follow-ups above are optional separate work.
