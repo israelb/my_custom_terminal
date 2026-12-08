@@ -10,6 +10,16 @@ export AWS_PROFILE=rotacion-2026
 # Compatibility with Ruby 2.7.
 export OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES
 
+# Colors. BSD ls (macOS) only colors its output when CLICOLOR is set.
+export CLICOLOR=1
+# bat's "ansi" theme uses the terminal's 16 colors, so it follows kitty/theme.conf.
+export BAT_THEME="ansi"
+# fzf in Catppuccin Mocha (https://github.com/catppuccin/fzf), matching kitty/theme.conf.
+# Only color names old fzf releases accept, so apt's fzf on Linux/WSL does not reject them.
+export FZF_DEFAULT_OPTS="--color=bg+:#313244,spinner:#f5e0dc,hl:#f38ba8 \
+--color=fg:#cdd6f4,header:#f38ba8,info:#cba6f7,pointer:#f5e0dc \
+--color=marker:#b4befe,fg+:#cdd6f4,prompt:#cba6f7,hl+:#f38ba8,border:#6c7086"
+
 # nvm home (the script itself is lazy-loaded in tools.zsh).
 export NVM_DIR="$HOME/.nvm"
 

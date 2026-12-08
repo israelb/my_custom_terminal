@@ -78,7 +78,7 @@ out=$(run_install --dry-run --with-tools 2>&1); rc=$?
 (( rc == 0 )) && pass "--with-tools --dry-run exits 0" || fail "--with-tools --dry-run exits 0" "rc=$rc"
 miss=()
 [[ $out == *'would: nvim --headless "+Lazy! sync" +qa'* ]] && pass "--with-tools plans the headless plugin sync" || fail "--with-tools plans the headless plugin sync" "$out"
-for pkg in fzf zoxide eza powerlevel10k gitui git-delta neovim fd ripgrep tree-sitter-cli 'cask kitty' 'MesloLGS NF Regular.ttf' 'MesloLGS NF Bold.ttf' 'MesloLGS NF Italic.ttf' 'MesloLGS NF Bold Italic.ttf'; do [[ $out == *$pkg* ]] || miss+=($pkg); done
+for pkg in fzf zoxide eza bat powerlevel10k gitui git-delta neovim fd ripgrep tree-sitter-cli 'cask kitty' 'MesloLGS NF Regular.ttf' 'MesloLGS NF Bold.ttf' 'MesloLGS NF Italic.ttf' 'MesloLGS NF Bold Italic.ttf'; do [[ $out == *$pkg* ]] || miss+=($pkg); done
 [[ $out == *starship* ]] && miss+=(starship-should-be-gone)
 (( ${#miss} == 0 )) && pass "--with-tools lists all packages" || fail "--with-tools lists all packages" "missing: ${miss[*]}"
 

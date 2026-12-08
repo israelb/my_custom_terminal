@@ -104,6 +104,8 @@ gitui se refresca solo cuando Claude Code escribe archivos (`--watcher`).
 | `gu` | `gitui --watcher` en el directorio actual |
 | `cs` | Selector de sesiones de Claude Code (igual que `Cmd+Shift+C`, en la ventana actual) |
 | `f5` | Recargar la configuración de zsh |
+| `ls` / `ll` / `lt` | Con `eza`: lista con colores e íconos / lista larga con estado de git / árbol de dos niveles |
+| `cat` / `man` | Con `bat`: archivos y páginas de manual con colores de sintaxis |
 | `python` | `python3` |
 | `rspec …` | `bundle exec rspec` con el tracing de Datadog desactivado |
 | `prdkube` / `stgkube` | Cambiar el contexto de kubectl a producción / staging (requiere `AWS_ACCOUNT_ID` en `zsh/local.zsh`) |
