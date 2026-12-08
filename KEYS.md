@@ -19,7 +19,9 @@ Guías detalladas: [docs/gitui.md](docs/gitui.md), [docs/neovim.md](docs/neovim.
 | `Cmd+T` | Nueva pestaña en el directorio actual |
 | `Cmd+1` … `Cmd+9` | Ir a la pestaña 1–9 |
 | `Cmd+Shift+]` / `Cmd+Shift+[` | Pestaña siguiente / anterior (por defecto de Kitty) |
-| `Cmd+W` | Cerrar la ventana o pestaña actual (por defecto de Kitty) |
+| `Cmd+W` | Cerrar la **pestaña** completa, con todos sus paneles (Close Tab, por defecto de Kitty) |
+| `Ctrl+Shift+W` | Cerrar solo el **panel** enfocado (Close Window) |
+| `Cmd+Enter` | Abrir una **nueva ventana** (panel) dentro del tab (New Window) |
 | `Cmd+Option+S` | Guardar las pestañas abiertas como sesión. Escribe `default.conf` cuando lo pida para que se restauren al siguiente arranque |
 
 ### Copiar y pegar
@@ -36,6 +38,7 @@ Guías detalladas: [docs/gitui.md](docs/gitui.md), [docs/neovim.md](docs/neovim.
 |---|---|
 | `Cmd+D` | Dividir en vertical (panel nuevo a la derecha, mismo directorio) |
 | `Cmd+Shift+D` | Dividir en horizontal (panel nuevo abajo, mismo directorio) |
+| `Cmd+Enter` | Ventana nueva en el layout, en el mismo directorio del panel con foco |
 | `Cmd+Option+←` / `→` / `↑` / `↓` | Enfocar el panel en esa dirección |
 | `Cmd+]` / `Cmd+[` | Panel siguiente / anterior, cíclico (por defecto de Kitty) |
 | `Cmd+Shift+Enter` | Alternar el layout `stack`: amplía el panel enfocado a pantalla completa; otra vez para volver a los paneles |

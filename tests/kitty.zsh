@@ -12,6 +12,15 @@ grep -Eq '^map +cmd\+n +new_os_window_with_cwd$' "$conf" \
 grep -Eq '^tab_title_template +.*\{index\}' "$conf" \
   && pass "tab titles show the goto_tab number" \
   || fail "tab titles show the goto_tab number"
+grep -Eq '^tab_activity_symbol +.+' "$conf" \
+  && pass "tab_activity_symbol marks tabs with unfocused activity" \
+  || fail "tab_activity_symbol marks tabs with unfocused activity"
+grep -Eq '^tab_title_template +.*\{activity_symbol\}' "$conf" \
+  && pass "tab_title_template places the activity symbol" \
+  || fail "tab_title_template places the activity symbol"
+grep -Eq '^tab_title_template +.*\{fmt\.fg\.red\}\{activity_symbol\}\{fmt\.fg\.tab\}' "$conf" \
+  && pass "activity symbol is colored red and the tab color is restored" \
+  || fail "activity symbol is colored red and the tab color is restored"
 line=$(grep -E '^map +cmd\+g +launch ' "$conf")
 if [[ $line == *--location=vsplit* && $line == *--cwd=current* && $line == *'gitui --watcher'* ]]; then
   pass "cmd+g opens gitui --watcher in a vsplit in the current cwd"
@@ -66,6 +75,9 @@ source "$REPO/zsh/aliases.zsh"
 # Neovim hotkeys, mirroring the gitui ones (Cmd+G split / Cmd+Shift+R overlay).
 grep -qE '^map cmd\+e +launch --location=vsplit --cwd=current .*kitty-run nvim \.$' "$conf" && pass "cmd+e opens nvim on the project dir in a split" || fail "cmd+e opens nvim on the project dir in a split"
 grep -qE '^map cmd\+alt\+e +launch --type=overlay --cwd=current .*kitty-run nvim \.$' "$conf" && pass "cmd+alt+e opens nvim on the project dir in an overlay" || fail "cmd+alt+e opens nvim on the project dir in an overlay"
+
+# Cmd+Enter opens a new window in the active window's directory (kitty's default new_window does not).
+grep -qE '^map cmd\+enter +launch --cwd=current$' "$conf" && pass "cmd+enter opens a window in the current directory" || fail "cmd+enter opens a window in the current directory"
 
 # Selecting text with the mouse copies it to the macOS clipboard (no Cmd+C needed).
 grep -qE '^copy_on_select +clipboard$' "$conf" && pass "copy_on_select clipboard" || fail "copy_on_select clipboard"
