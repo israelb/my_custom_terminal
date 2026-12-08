@@ -6,6 +6,10 @@
 #   ./install.sh --with-tools    also brew install fzf zoxide eza powerlevel10k gitui git-delta neovim fd ripgrep tree-sitter-cli,
 #                                the kitty cask and MesloLGS NF fonts, then sync the Neovim plugins headless
 #   ./install.sh --uninstall     remove the links/include and restore the newest backups
+#   ./install.sh --only zsh,nvim act only on these components, with any mode above; valid names:
+#                                zsh kitty gitui nvim git bin (default: all of them)
+#   ./install.sh --menu          choose components, mode and tools interactively; with no arguments
+#                                on a terminal the menu opens by itself (never without a terminal)
 #
 # OS: macOS (darwin), WSL2 and plain Linux are detected; override with DOTFILES_OS=darwin|wsl|linux.
 # On WSL2/Linux --with-tools uses apt (sudo), clones powerlevel10k, and only notes the tools apt lacks;
@@ -193,7 +197,7 @@ run_menu() {
 }
 
 usage() {
-  sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,19p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 log() { printf '%s\n' "$*"; }

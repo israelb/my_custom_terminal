@@ -65,6 +65,11 @@ out=$(run_install --only git --uninstall 2>&1); rc=$?
 [[ -L $home/.zshrc && -L $home/.config/nvim && -L $home/.local/bin/kitty-run ]] \
   && pass "--only git --uninstall keeps the other links" || fail "--only git --uninstall keeps the other links"
 
+# --- --help documents --only, --menu and the component names ---
+out=$(run_install --help 2>&1)
+[[ $out == *"--only"* && $out == *"--menu"* && $out == *"zsh kitty gitui nvim git bin"* && $out == *"Idempotent"* ]] \
+  && pass "--help documents --only and --menu" || fail "--help documents --only and --menu" "$out"
+
 # --- --only kitty --uninstall removes only kitty ---
 run_install --only kitty --uninstall >/dev/null 2>&1
 [[ ! -e $home/.config/kitty && -L $home/.config/gitui ]] && pass "--only kitty --uninstall removes kitty alone" || fail "--only kitty --uninstall removes kitty alone"
