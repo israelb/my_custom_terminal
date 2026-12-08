@@ -91,6 +91,12 @@ else
   fail "cmd+f opens the incremental search kitten" "$line"
 fi
 
+# Quick access terminal (iTerm-style hotkey window), dropped from the top edge.
+qat="$REPO/kitty/quick-access-terminal.conf"
+require_files "$qat"
+grep -Eq '^edge +top$' "$qat" && pass "quick access terminal drops from the top" || fail "quick access terminal drops from the top"
+grep -Eq '^hide_on_focus_loss +yes$' "$qat" && pass "quick access terminal hides on focus loss" || fail "quick access terminal hides on focus loss"
+
 # Claude Code hook: OSC 9;4 progress bar while the agent works; a silent no-op outside kitty or inside tmux.
 prog="$REPO/kitty/claude-progress.sh"
 require_files "$prog"
