@@ -31,6 +31,7 @@ contains your project paths).
 | `Cmd+Shift+C` | overlay running `kitty-run claude-sessions` |
 | `Cmd+Shift+E` | `kitten hints --type=linenum --program=@ --linenum-action=self @{path}#L{line}` |
 | `Cmd+F` | `launch --location=hsplit --allow-remote-control kitty +kitten kitty_search/search.py @active-kitty-window-id` (vendored, see `kitty_search/README.md`) |
+| Global hotkey (System Settings) | `kitten quick-access-terminal`, configured in `quick-access-terminal.conf`; bind it under Keyboard Shortcuts → Services → General → "Quick access to kitty" |
 | `Cmd+Alt+S` | `save_as_session` (moved from `Cmd+Shift+S`; kitty treats Option as `alt`) |
 
 ## Claude Code progress bar
