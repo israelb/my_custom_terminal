@@ -30,7 +30,26 @@ contains your project paths).
 | `Cmd+Shift+R` | `launch --type=overlay` running `kitty-run gitui --watcher` |
 | `Cmd+Shift+C` | overlay running `kitty-run claude-sessions` |
 | `Cmd+Shift+E` | `kitten hints --type=linenum --program=@ --linenum-action=self @{path}#L{line}` |
+| `Cmd+F` | `launch --location=hsplit --allow-remote-control kitty +kitten kitty_search/search.py @active-kitty-window-id` (vendored, see `kitty_search/README.md`) |
 | `Cmd+Alt+S` | `save_as_session` (moved from `Cmd+Shift+S`; kitty treats Option as `alt`) |
+
+## Claude Code progress bar
+
+`claude-progress.sh on|off` draws kitty's progress bar (OSC 9;4, kitty 0.47+,
+option `progress_bar`) in indeterminate mode while Claude Code works. Claude
+Code's own `terminalProgressBarEnabled` does not emit it in kitty. Wire it as
+hooks in `~/.claude/settings.json`, reached through the `~/.config/kitty` link:
+
+| Hook event | Command |
+|------------|---------|
+| `UserPromptSubmit` | `$HOME/.config/kitty/claude-progress.sh on` |
+| `Stop`, `StopFailure`, `SessionEnd` | `$HOME/.config/kitty/claude-progress.sh off` |
+
+Hooks have no controlling terminal (`/dev/tty` fails), so the script walks up
+the process tree to the first ancestor with a TTY (the `claude` process) and
+writes there. It does nothing outside kitty (`KITTY_WINDOW_ID` unset) or inside
+tmux, which would need DCS passthrough. The bar stays on while Claude waits for
+a permission or a question until the turn ends.
 
 Decisions (sources: https://sw.kovidgoyal.net/kitty/launch/,
 https://sw.kovidgoyal.net/kitty/kittens/hints/,

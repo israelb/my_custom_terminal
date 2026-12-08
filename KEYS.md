@@ -56,6 +56,7 @@ Guías detalladas: [docs/gitui.md](docs/gitui.md), [docs/neovim.md](docs/neovim.
 | `Cmd+Option+E` | Abrir **Neovim** a pantalla completa (overlay) con el árbol del proyecto; `:q` te devuelve donde estabas |
 | `Cmd+Shift+C` | **Selector de sesiones de Claude Code** de todos los proyectos (ver teclas de fzf más abajo). `Enter` abre la sesión en una pestaña nueva, en el directorio de su proyecto |
 | `Cmd+Shift+E` | Copiar una referencia `@ruta#L42`: Kitty resalta cada `ruta:línea` en pantalla, pulsa la letra mostrada y pégala en el prompt de Claude Code |
+| `Cmd+F` | Buscar en el historial como en iTerm: los resultados se resaltan mientras escribes; `↑`/`↓` saltan entre coincidencias, `Tab` alterna texto/regex, `Enter` cierra y deja la posición, `Esc` cierra y vuelve al final |
 
 Si gitui o el selector no están instalados, el panel muestra un aviso y espera una tecla en
 lugar de desaparecer (`bin/kitty-run`).
@@ -83,7 +84,7 @@ El panel de vista previa muestra el directorio, el id de la sesión y los tres p
 | `c` | Abrir el cuadro de commit (escribe el mensaje y confirma con `Ctrl+D`) |
 | `Shift+D` | Descartar el archivo seleccionado (pide confirmación) |
 | `d` | Descartar las líneas seleccionadas (solo dentro del diff) |
-| `e` | Abrir el archivo seleccionado en `$EDITOR` (Neovim); al salir de él (`:q`) vuelves a gitui |
+| `e` | Abrir el archivo seleccionado en `$EDITOR` (VS Code); al cerrar la pestaña vuelves a gitui |
 | `q` | Salir (cierra el panel o el overlay) |
 
 gitui se refresca solo cuando Claude Code escribe archivos (`--watcher`).
