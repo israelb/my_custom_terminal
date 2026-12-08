@@ -66,6 +66,22 @@ the config (see [Prompt (Powerlevel10k)](#prompt-powerlevel10k)); nothing in the
 config activates fzf, zoxide or eza yet, so add their `eval`/`init` lines to
 `zsh/tools.zsh` when you want them.
 
+### For AI agents
+
+To install this setup on a machine, clone the repo, run `./install.sh --dry-run`
+first and review its output, then run `./install.sh` (add `--with-tools` only if
+the user wants packages and fonts installed). Do not edit the user's dotfiles by
+hand: the installer symlinks the repo files, backs up existing ones to
+`~/.dotfiles-backup-<timestamp>/`, and is safe to re-run. Put secrets and
+machine-specific values in `zsh/local.zsh`, never in tracked files. Verify with
+`tests/run.sh`, then ask the user to run `exec zsh`.
+
+The aliases in `zsh/aliases.zsh` are the author's own (`python`, `rspec` with
+Datadog tracing off, the `prdkube`/`stgkube` EKS contexts, `gu`, `cs`) and
+may not fit the user. Ask which aliases they want to keep or drop. Add the
+user's own aliases and functions to `zsh/local.zsh` (git-ignored, loaded last,
+so it overrides anything), not to `zsh/aliases.zsh`.
+
 ## Windows (WSL2)
 
 Supported through WSL2 (Ubuntu) with zsh and Windows Terminal; Godot, Unity and
