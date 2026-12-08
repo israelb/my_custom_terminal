@@ -42,6 +42,14 @@ out=$(run_install --only zsh,emacs 2>&1); rc=$?
 [[ ! -L $home/.zshrc && -z $(print -l $home/.dotfiles-backup-*(N)) && ! -e $tmp/repo/zsh/local.zsh ]] \
   && pass "unknown component changes nothing" || fail "unknown component changes nothing"
 
+# --- empty names and wildcards are rejected, never expanded against the current directory ---
+for bad in 'zsh,' ',zsh' 'zsh,,nvim'; do
+  out=$(run_install --only "$bad" --dry-run 2>&1); rc=$?
+  (( rc == 2 )) && pass "--only '$bad' exits 2" || fail "--only '$bad' exits 2" "rc=$rc $out"
+done
+out=$(cd "$tmp/repo" && run_install --only 'z?h' --dry-run 2>&1); rc=$?
+(( rc == 2 )) && [[ $out == *"unknown component: z?h"* ]] && pass "--only with a wildcard is not globbed" || fail "--only with a wildcard is not globbed" "rc=$rc $out"
+
 # --- missing or empty list is rejected ---
 run_install --only >/dev/null 2>&1; rc=$?
 (( rc == 2 )) && pass "--only without a list exits 2" || fail "--only without a list exits 2" "rc=$rc"
@@ -67,7 +75,7 @@ out=$(run_install --only git --uninstall 2>&1); rc=$?
 
 # --- --help documents --only, --menu and the component names ---
 out=$(run_install --help 2>&1)
-[[ $out == *"--only"* && $out == *"--menu"* && $out == *"zsh kitty gitui nvim git bin"* && $out == *"Idempotent"* ]] \
+[[ $out == *"--only"* && $out == *"--menu"* && $out == *"zsh kitty gitui nvim git bin"* && $out == *"Idempotent"* && $out == *"menu on a terminal"* ]] \
   && pass "--help documents --only and --menu" || fail "--help documents --only and --menu" "$out"
 
 # --- --only kitty --uninstall removes only kitty ---

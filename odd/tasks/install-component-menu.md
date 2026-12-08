@@ -37,4 +37,5 @@ Branch: `feat/install-component-menu` (from `origin/main`). Delivery: `single-pr
 - L5 T1: tests/install_only.zsh RED (11 fails) then GREEN. Dry-run snapshots (darwin, wsl, linux x `--dry-run`, `--dry-run --with-tools`, `--dry-run --uninstall`, backup timestamp normalized) are byte-identical to main. Runs on /bin/bash 3.2.57.
 - L6 T2: tests/install_menu.zsh RED (16 fails) then GREEN. The menu reads one answer per line; end of input cancels. The TTY check uses macOS `script -q /dev/null`. SC2088 is disabled only on `component_label`, because the `~` there is display text.
 - L7 T3: the `--help` assertion was RED, then the header and README were updated (`usage` now prints lines 2-19). Full suite and shellcheck pass.
-- Next: independent verification (installer = high-risk item 5), then push and open the PR (user decision).
+- L8 Independent verifier: PASS on S1-S7, no blockers. Five advisories. Fixed three (RED then GREEN): `--only` with an empty name (`zsh,`, `,zsh`, `zsh,,nvim`) now exits 2; names are split with `read -a`, so a wildcard such as `z?h` is never globbed; the first help line mentions the menu. Kept as baseline behavior: the tools toggle has no effect in uninstall mode, and `--only kitty --uninstall` on WSL is silent.
+- Next: native RDD review (assess = high), then push and open the PR (user decision).

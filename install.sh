@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install the zsh dotfiles by symlinking them into $HOME.
 #
-#   ./install.sh                 link zshenv/zprofile/zshrc, ~/.config/kitty, ~/.config/gitui, ~/.config/nvim and bin/* into ~/.local/bin, add the git include
+#   ./install.sh                 menu on a terminal; otherwise link zshenv/zprofile/zshrc, ~/.config/kitty, ~/.config/gitui, ~/.config/nvim and bin/* into ~/.local/bin, add the git include
 #   ./install.sh --dry-run       print what would happen, change nothing
 #   ./install.sh --with-tools    also brew install fzf zoxide eza powerlevel10k gitui git-delta neovim fd ripgrep tree-sitter-cli,
 #                                the kitty cask and MesloLGS NF fonts, then sync the Neovim plugins headless
@@ -73,13 +73,14 @@ selected() { [[ ",$ONLY," == *",$1,"* ]]; }
 
 # set_only <list>: validate a comma-separated component list and store it in ONLY.
 set_only() {
-  local list="$1" valid="${COMPONENTS[*]}" name known c
-  if [[ -z $list ]]; then
+  local list="$1" valid="${COMPONENTS[*]}" name known c names
+  if [[ -z $list || $list == ,* || $list == *, || $list == *,,* ]]; then
     log "error: --only needs a comma-separated list of components ($valid)" >&2
     exit 2
   fi
-  local IFS=,
-  for name in $list; do
+  # read -a splits on commas without filename expansion, so `z?h` is never globbed.
+  IFS=, read -r -a names <<<"$list"
+  for name in "${names[@]}"; do
     known=0
     for c in "${COMPONENTS[@]}"; do [[ $name == "$c" ]] && known=1; done
     if ((!known)); then
