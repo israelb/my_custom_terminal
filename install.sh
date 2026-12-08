@@ -86,6 +86,112 @@ set_only() {
   ONLY="$list"
 }
 
+# What each component links, shown next to it in the menu. The ~ is display text, not a path.
+# shellcheck disable=SC2088
+component_label() {
+  case "$1" in
+    zsh) printf '~/.zshenv ~/.zprofile ~/.zshrc, zsh/local.zsh' ;;
+    kitty) if [[ $OS == wsl ]]; then printf '~/.config/kitty (skipped on WSL2)'; else printf '~/.config/kitty'; fi ;;
+    gitui) printf '~/.config/gitui' ;;
+    nvim) printf '~/.config/nvim' ;;
+    git) printf 'include in ~/.gitconfig (delta pager)' ;;
+    bin) printf '~/.local/bin/kitty-run, ~/.local/bin/claude-sessions' ;;
+  esac
+}
+
+# The non-interactive command equivalent to the current selection.
+equivalent_command() {
+  local cmd="./install.sh"
+  [[ $ONLY == "zsh,kitty,gitui,nvim,git,bin" ]] || cmd="$cmd --only $ONLY"
+  ((DRY_RUN)) && cmd="$cmd --dry-run"
+  ((UNINSTALL)) && cmd="$cmd --uninstall"
+  ((WITH_TOOLS && !UNINSTALL)) && cmd="$cmd --with-tools"
+  printf '%s' "$cmd"
+}
+
+cancel() {
+  log "cancelled: nothing changed"
+  exit 0
+}
+
+# Interactive menu: toggle components, pick the mode and tools, confirm.
+# Starts from the flags already parsed; leaves the choice in ONLY, DRY_RUN, UNINSTALL, WITH_TOOLS.
+# Plain bash 3.2 (macOS system bash): reads one answer per line from stdin; end of input cancels.
+run_menu() {
+  local i c mark mode tools answer list
+  while :; do
+    log ""
+    log "Components (type a number to toggle):"
+    i=1
+    for c in "${COMPONENTS[@]}"; do
+      if selected "$c"; then mark="x"; else mark=" "; fi
+      log "  $i) [$mark] $(printf '%-6s' "$c") $(component_label "$c")"
+      i=$((i + 1))
+    done
+    if ((UNINSTALL)); then
+      mode="uninstall"
+    elif ((DRY_RUN)); then
+      mode="preview (dry run)"
+    else
+      mode="install"
+    fi
+    if ((WITH_TOOLS)); then tools="yes"; else tools="no"; fi
+    log "  m) mode: $mode"
+    log "  t) with tools (packages and fonts): $tools"
+    log "  c) continue    q) quit"
+    printf 'Choice: '
+    read -r answer || { log ""; cancel; }
+    case "$answer" in
+      [1-9])
+        if ((answer > ${#COMPONENTS[@]})); then
+          log "unknown choice: $answer"
+          continue
+        fi
+        c="${COMPONENTS[answer - 1]}"
+        list=""
+        for i in "${COMPONENTS[@]}"; do
+          if [[ $i == "$c" ]]; then
+            selected "$i" && continue
+          else
+            selected "$i" || continue
+          fi
+          list="${list:+$list,}$i"
+        done
+        ONLY="$list"
+        ;;
+      m)
+        if ((UNINSTALL)); then
+          UNINSTALL=0 DRY_RUN=0
+        elif ((DRY_RUN)); then
+          UNINSTALL=1 DRY_RUN=0
+        else
+          DRY_RUN=1
+        fi
+        ;;
+      t) WITH_TOOLS=$((!WITH_TOOLS)) ;;
+      c | "")
+        if [[ -z $ONLY ]]; then
+          log "select at least one component"
+          continue
+        fi
+        break
+        ;;
+      q) cancel ;;
+      *) log "unknown choice: $answer" ;;
+    esac
+  done
+  log ""
+  log "Equivalent command: $(equivalent_command)"
+  printf 'Run it? [y/N] '
+  read -r answer || { log ""; cancel; }
+  case "$answer" in
+    y | Y | yes) ;;
+    *) cancel ;;
+  esac
+  ((UNINSTALL)) && WITH_TOOLS=0
+  return 0
+}
+
 usage() {
   sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
@@ -348,7 +454,9 @@ uninstall_dir() {
 }
 
 main() {
-  local arg pair
+  local arg pair menu=0
+  # No arguments on a terminal: open the menu. Agents, CI and pipes never get a prompt.
+  if (($# == 0)) && [[ -t 0 && -t 1 ]]; then menu=1; fi
   while (($#)); do
     arg="$1"
     shift
@@ -362,10 +470,12 @@ main() {
         shift
         ;;
       --only=*) set_only "${arg#--only=}" ;;
+      --menu) menu=1 ;;
       -h | --help) usage; exit 0 ;;
       *) log "error: unknown option: $arg" >&2; usage >&2; exit 2 ;;
     esac
   done
+  if ((menu)); then run_menu; fi
 
   if ((UNINSTALL)); then
     if selected zsh; then

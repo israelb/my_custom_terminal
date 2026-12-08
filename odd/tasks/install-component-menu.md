@@ -22,7 +22,7 @@ Branch: `feat/install-component-menu` (from `origin/main`). Delivery: `single-pr
 | ID | Specs | Route | Status | Commit |
 |----|-------|-------|--------|--------|
 | T1 | S1, S2, S3, S6 | inline | done (RED 11 fails -> GREEN; dry-run snapshots identical) | see git log |
-| T2 | S4, S5, S6 | inline | pending | |
+| T2 | S4, S5, S6 | inline | done (RED 16 fails -> GREEN; shellcheck; snapshots identical) | see git log |
 | T3 | S7 | inline | pending | |
 
 - T1 Component registry in `install.sh` and the `--only` flag for install and uninstall. RED tests in `tests/install.zsh`: `--only zsh,nvim --dry-run` plans only those links, an unknown name exits 2 and changes nothing, `--only git --uninstall` removes only the include. Keep existing assertions untouched.
