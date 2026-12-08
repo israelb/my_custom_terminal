@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 # Install the zsh dotfiles by symlinking them into $HOME.
 #
-#   ./install.sh                 link zshenv/zprofile/zshrc, ~/.config/kitty, ~/.config/gitui, ~/.config/nvim and bin/* into ~/.local/bin, add the git include
+#   ./install.sh                 menu on a terminal; otherwise link zshenv/zprofile/zshrc, ~/.config/kitty, ~/.config/gitui, ~/.config/nvim and bin/* into ~/.local/bin, add the git include
 #   ./install.sh --dry-run       print what would happen, change nothing
 #   ./install.sh --with-tools    also brew install fzf zoxide eza powerlevel10k gitui git-delta neovim fd ripgrep tree-sitter-cli,
 #                                the kitty cask and MesloLGS NF fonts, then sync the Neovim plugins headless
 #   ./install.sh --uninstall     remove the links/include and restore the newest backups
+#   ./install.sh --only zsh,nvim act only on these components, with any mode above; valid names:
+#                                zsh kitty gitui nvim git bin (default: all of them)
+#   ./install.sh --menu          choose components, mode and tools interactively; with no arguments
+#                                on a terminal the menu opens by itself (never without a terminal)
 #
 # OS: macOS (darwin), WSL2 and plain Linux are detected; override with DOTFILES_OS=darwin|wsl|linux.
 # On WSL2/Linux --with-tools uses apt (sudo), clones powerlevel10k, and only notes the tools apt lacks;
@@ -58,8 +62,143 @@ WITH_TOOLS=0
 UNINSTALL=0
 BACKUP_DIR=""
 
+# Components, in install order. zsh: ~/.zshenv ~/.zprofile ~/.zshrc and zsh/local.zsh;
+# kitty, gitui, nvim: their ~/.config dirs; git: the ~/.gitconfig include; bin: ~/.local/bin scripts.
+COMPONENTS=(zsh kitty gitui nvim git bin)
+# Comma-separated selection; every component unless --only narrows it.
+ONLY="zsh,kitty,gitui,nvim,git,bin"
+
+# selected <component>: true when the component is part of this run.
+selected() { [[ ",$ONLY," == *",$1,"* ]]; }
+
+# set_only <list>: validate a comma-separated component list and store it in ONLY.
+set_only() {
+  local list="$1" valid="${COMPONENTS[*]}" name known c names
+  if [[ -z $list || $list == ,* || $list == *, || $list == *,,* ]]; then
+    log "error: --only needs a comma-separated list of components ($valid)" >&2
+    exit 2
+  fi
+  # read -a splits on commas without filename expansion, so `z?h` is never globbed.
+  IFS=, read -r -a names <<<"$list"
+  for name in "${names[@]}"; do
+    known=0
+    for c in "${COMPONENTS[@]}"; do [[ $name == "$c" ]] && known=1; done
+    if ((!known)); then
+      log "error: unknown component: $name (valid: $valid)" >&2
+      exit 2
+    fi
+  done
+  ONLY="$list"
+}
+
+# What each component links, shown next to it in the menu. The ~ is display text, not a path.
+# shellcheck disable=SC2088
+component_label() {
+  case "$1" in
+    zsh) printf '~/.zshenv ~/.zprofile ~/.zshrc, zsh/local.zsh' ;;
+    kitty) if [[ $OS == wsl ]]; then printf '~/.config/kitty (skipped on WSL2)'; else printf '~/.config/kitty'; fi ;;
+    gitui) printf '~/.config/gitui' ;;
+    nvim) printf '~/.config/nvim' ;;
+    git) printf 'include in ~/.gitconfig (delta pager)' ;;
+    bin) printf '~/.local/bin/kitty-run, ~/.local/bin/claude-sessions' ;;
+  esac
+}
+
+# The non-interactive command equivalent to the current selection.
+equivalent_command() {
+  local cmd="./install.sh"
+  [[ $ONLY == "zsh,kitty,gitui,nvim,git,bin" ]] || cmd="$cmd --only $ONLY"
+  ((DRY_RUN)) && cmd="$cmd --dry-run"
+  ((UNINSTALL)) && cmd="$cmd --uninstall"
+  ((WITH_TOOLS && !UNINSTALL)) && cmd="$cmd --with-tools"
+  printf '%s' "$cmd"
+}
+
+cancel() {
+  log "cancelled: nothing changed"
+  exit 0
+}
+
+# Interactive menu: toggle components, pick the mode and tools, confirm.
+# Starts from the flags already parsed; leaves the choice in ONLY, DRY_RUN, UNINSTALL, WITH_TOOLS.
+# Plain bash 3.2 (macOS system bash): reads one answer per line from stdin; end of input cancels.
+run_menu() {
+  local i c mark mode tools answer list
+  while :; do
+    log ""
+    log "Components (type a number to toggle):"
+    i=1
+    for c in "${COMPONENTS[@]}"; do
+      if selected "$c"; then mark="x"; else mark=" "; fi
+      log "  $i) [$mark] $(printf '%-6s' "$c") $(component_label "$c")"
+      i=$((i + 1))
+    done
+    if ((UNINSTALL)); then
+      mode="uninstall"
+    elif ((DRY_RUN)); then
+      mode="preview (dry run)"
+    else
+      mode="install"
+    fi
+    if ((WITH_TOOLS)); then tools="yes"; else tools="no"; fi
+    log "  m) mode: $mode"
+    log "  t) with tools (packages and fonts): $tools"
+    log "  c) continue    q) quit"
+    printf 'Choice: '
+    read -r answer || { log ""; cancel; }
+    case "$answer" in
+      [1-9])
+        if ((answer > ${#COMPONENTS[@]})); then
+          log "unknown choice: $answer"
+          continue
+        fi
+        c="${COMPONENTS[answer - 1]}"
+        list=""
+        for i in "${COMPONENTS[@]}"; do
+          if [[ $i == "$c" ]]; then
+            selected "$i" && continue
+          else
+            selected "$i" || continue
+          fi
+          list="${list:+$list,}$i"
+        done
+        ONLY="$list"
+        ;;
+      m)
+        if ((UNINSTALL)); then
+          UNINSTALL=0 DRY_RUN=0
+        elif ((DRY_RUN)); then
+          UNINSTALL=1 DRY_RUN=0
+        else
+          DRY_RUN=1
+        fi
+        ;;
+      t) WITH_TOOLS=$((!WITH_TOOLS)) ;;
+      c | "")
+        if [[ -z $ONLY ]]; then
+          log "select at least one component"
+          continue
+        fi
+        break
+        ;;
+      q) cancel ;;
+      *) log "unknown choice: $answer" ;;
+    esac
+  done
+  log ""
+  log "Equivalent command: $(equivalent_command)"
+  printf 'Run it? [y/N] '
+  read -r answer || { log ""; cancel; }
+  case "$answer" in
+    y | Y | yes) ;;
+    *) cancel ;;
+  esac
+  ((UNINSTALL)) && WITH_TOOLS=0
+  return 0
+}
+
 usage() {
-  sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,19p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 log() { printf '%s\n' "$*"; }
@@ -320,42 +459,64 @@ uninstall_dir() {
 }
 
 main() {
-  local arg pair
-  for arg in "$@"; do
+  local arg pair menu=0
+  # No arguments on a terminal: open the menu. Agents, CI and pipes never get a prompt.
+  if (($# == 0)) && [[ -t 0 && -t 1 ]]; then menu=1; fi
+  while (($#)); do
+    arg="$1"
+    shift
     case "$arg" in
       --dry-run) DRY_RUN=1 ;;
       --with-tools) WITH_TOOLS=1 ;;
       --uninstall) UNINSTALL=1 ;;
+      --only)
+        (($#)) || set_only ""
+        set_only "$1"
+        shift
+        ;;
+      --only=*) set_only "${arg#--only=}" ;;
+      --menu) menu=1 ;;
       -h | --help) usage; exit 0 ;;
       *) log "error: unknown option: $arg" >&2; usage >&2; exit 2 ;;
     esac
   done
+  if ((menu)); then run_menu; fi
 
   if ((UNINSTALL)); then
-    for pair in "${LINKS[@]}"; do uninstall_one "${pair%%:*}" "${pair##*:}"; done
-    [[ $OS == wsl ]] || uninstall_dir kitty .config/kitty
-    uninstall_dir gitui .config/gitui
-    uninstall_dir nvim .config/nvim
-    for pair in "${BIN_SCRIPTS[@]}"; do uninstall_dir "bin/$pair" ".local/bin/$pair"; done
-    remove_git_include
+    if selected zsh; then
+      for pair in "${LINKS[@]}"; do uninstall_one "${pair%%:*}" "${pair##*:}"; done
+    fi
+    if selected kitty && [[ $OS != wsl ]]; then uninstall_dir kitty .config/kitty; fi
+    if selected gitui; then uninstall_dir gitui .config/gitui; fi
+    if selected nvim; then uninstall_dir nvim .config/nvim; fi
+    if selected bin; then
+      for pair in "${BIN_SCRIPTS[@]}"; do uninstall_dir "bin/$pair" ".local/bin/$pair"; done
+    fi
+    if selected git; then remove_git_include; fi
     exit 0
   fi
 
-  if [[ ! -d $HOME/.oh-my-zsh ]]; then
+  if selected zsh && [[ ! -d $HOME/.oh-my-zsh ]]; then
     log "note: ~/.oh-my-zsh not found; install oh-my-zsh and the custom plugins (see README)"
   fi
 
-  for pair in "${LINKS[@]}"; do link_one "${pair%%:*}" "${pair##*:}"; done
-  if [[ $OS == wsl ]]; then
-    log "note: skipping kitty config on WSL2 (Windows Terminal is the terminal there)"
-  else
-    link_dir kitty .config/kitty
+  if selected zsh; then
+    for pair in "${LINKS[@]}"; do link_one "${pair%%:*}" "${pair##*:}"; done
   fi
-  link_dir gitui .config/gitui
-  link_dir nvim .config/nvim
-  for pair in "${BIN_SCRIPTS[@]}"; do link_dir "bin/$pair" ".local/bin/$pair"; done
-  add_git_include
-  create_local
+  if selected kitty; then
+    if [[ $OS == wsl ]]; then
+      log "note: skipping kitty config on WSL2 (Windows Terminal is the terminal there)"
+    else
+      link_dir kitty .config/kitty
+    fi
+  fi
+  if selected gitui; then link_dir gitui .config/gitui; fi
+  if selected nvim; then link_dir nvim .config/nvim; fi
+  if selected bin; then
+    for pair in "${BIN_SCRIPTS[@]}"; do link_dir "bin/$pair" ".local/bin/$pair"; done
+  fi
+  if selected git; then add_git_include; fi
+  if selected zsh; then create_local; fi
   ((WITH_TOOLS)) && install_tools
 
   if ((DRY_RUN)); then log "dry run complete: nothing was changed"; else log "done: open a new terminal or run: exec zsh"; fi
