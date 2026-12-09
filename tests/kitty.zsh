@@ -12,15 +12,17 @@ grep -Eq '^map +cmd\+n +new_os_window_with_cwd$' "$conf" \
 grep -Eq '^tab_title_template +.*\{index\}' "$conf" \
   && pass "tab titles show the goto_tab number" \
   || fail "tab titles show the goto_tab number"
-grep -Eq '^tab_activity_symbol +.+' "$conf" \
-  && pass "tab_activity_symbol marks tabs with unfocused activity" \
-  || fail "tab_activity_symbol marks tabs with unfocused activity"
-grep -Eq '^tab_title_template +.*\{activity_symbol\}' "$conf" \
-  && pass "tab_title_template places the activity symbol" \
-  || fail "tab_title_template places the activity symbol"
-grep -Eq '^tab_title_template +.*\{fmt\.fg\.red\}\{activity_symbol\}\{fmt\.fg\.tab\}' "$conf" \
-  && pass "activity symbol is colored red and the tab color is restored" \
-  || fail "activity symbol is colored red and the tab color is restored"
+# Tab dot only on a bell (something asks for attention), never on mere output:
+# programs that redraw on their own (Claude Code, gitui --watcher) would keep it lit.
+grep -Eq '^bell_on_tab +"●"$' "$conf" \
+  && pass "bell_on_tab marks tabs whose unfocused window rang the bell" \
+  || fail "bell_on_tab marks tabs whose unfocused window rang the bell"
+grep -Eq '^tab_title_template +.*\{fmt\.fg\.red\}\{bell_symbol\}\{fmt\.fg\.tab\}' "$conf" \
+  && pass "bell symbol is colored red and the tab color is restored" \
+  || fail "bell symbol is colored red and the tab color is restored"
+grep -Eq '^(tab_activity_symbol +[^n]|tab_title_template +.*\{activity_symbol\})' "$conf" \
+  && fail "output alone does not mark a tab (no activity symbol)" \
+  || pass "output alone does not mark a tab (no activity symbol)"
 line=$(grep -E '^map +cmd\+g +launch ' "$conf")
 if [[ $line == *--location=vsplit* && $line == *--cwd=current* && $line == *'gitui --watcher'* ]]; then
   pass "cmd+g opens gitui --watcher in a vsplit in the current cwd"
