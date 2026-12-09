@@ -9,7 +9,7 @@ trap 'rm -rf "$tmp"' EXIT
 
 mkdir -p "$tmp/repo"
 cp "$REPO/install.sh" "$tmp/repo/"
-cp -R "$REPO/zsh" "$REPO/git" "$REPO/kitty" "$REPO/gitui" "$REPO/nvim" "$REPO/bin" "$tmp/repo/"
+cp -R "$REPO/zsh" "$REPO/git" "$REPO/kitty" "$REPO/gitui" "$REPO/nvim" "$REPO/bin" "$REPO/claude" "$tmp/repo/"
 rm -f "$tmp/repo/zsh/local.zsh"
 
 home="$tmp/home"
@@ -38,7 +38,7 @@ out=$(run_install --only=gitui --dry-run 2>&1); rc=$?
 # --- unknown component: exit 2, names it and the valid ones, changes nothing ---
 out=$(run_install --only zsh,emacs 2>&1); rc=$?
 (( rc == 2 )) && pass "unknown component exits 2" || fail "unknown component exits 2" "rc=$rc"
-[[ $out == *"unknown component: emacs"* && $out == *"zsh kitty gitui nvim git bin"* ]] && pass "error names the bad and the valid components" || fail "error names the bad and the valid components" "$out"
+[[ $out == *"unknown component: emacs"* && $out == *"zsh kitty gitui nvim git bin claude"* ]] && pass "error names the bad and the valid components" || fail "error names the bad and the valid components" "$out"
 [[ ! -L $home/.zshrc && -z $(print -l $home/.dotfiles-backup-*(N)) && ! -e $tmp/repo/zsh/local.zsh ]] \
   && pass "unknown component changes nothing" || fail "unknown component changes nothing"
 
@@ -75,8 +75,24 @@ out=$(run_install --only git --uninstall 2>&1); rc=$?
 
 # --- --help documents --only, --menu and the component names ---
 out=$(run_install --help 2>&1)
-[[ $out == *"--only"* && $out == *"--menu"* && $out == *"zsh kitty gitui nvim git bin"* && $out == *"Idempotent"* && $out == *"menu on a terminal"* ]] \
+[[ $out == *"--only"* && $out == *"--menu"* && $out == *"zsh kitty gitui nvim git bin claude"* && $out == *"Idempotent"* && $out == *"menu on a terminal"* ]] \
   && pass "--help documents --only and --menu" || fail "--help documents --only and --menu" "$out"
+
+# --- --only claude links the theme file alone, keeping other themes in ~/.claude/themes ---
+theme_dst="$home/.claude/themes/catppuccin-mocha.json"
+theme_src="$tmp/repo/claude/themes/catppuccin-mocha.json"
+mkdir -p "$home/.claude/themes"
+rm -f "$theme_dst"  # the full install earlier in this script already linked it
+print -r -- '{"name":"mine"}' > "$home/.claude/themes/mine.json"
+out=$(run_install --only claude --dry-run 2>&1); rc=$?
+[[ $rc == 0 && $out == *"would: link $theme_dst -> $theme_src"* && $out != *"$home/.zshrc"* ]] \
+  && pass "--only claude --dry-run plans the theme link alone" || fail "--only claude --dry-run plans the theme link alone" "rc=$rc $out"
+run_install --only claude >/dev/null 2>&1
+[[ -L $theme_dst && $(readlink "$theme_dst") == "$theme_src" && -f $home/.claude/themes/mine.json && ! -L $home/.claude/themes ]] \
+  && pass "--only claude links the theme and keeps other themes" || fail "--only claude links the theme and keeps other themes"
+run_install --only claude --uninstall >/dev/null 2>&1
+[[ ! -e $theme_dst && -f $home/.claude/themes/mine.json ]] \
+  && pass "--only claude --uninstall removes the theme link alone" || fail "--only claude --uninstall removes the theme link alone"
 
 # --- --only kitty --uninstall removes only kitty ---
 run_install --only kitty --uninstall >/dev/null 2>&1

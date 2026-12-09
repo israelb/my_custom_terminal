@@ -11,7 +11,7 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/repo"
 cp "$REPO/install.sh" "$tmp/repo/"
 cp -R "$REPO/zsh" "$tmp/repo/zsh"
-cp -R "$REPO/git" "$REPO/kitty" "$REPO/gitui" "$REPO/nvim" "$REPO/bin" "$tmp/repo/"
+cp -R "$REPO/git" "$REPO/kitty" "$REPO/gitui" "$REPO/nvim" "$REPO/bin" "$REPO/claude" "$tmp/repo/"
 rm -f "$tmp/repo/zsh/local.zsh"
 
 home="$tmp/home"

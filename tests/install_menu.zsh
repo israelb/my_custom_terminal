@@ -10,7 +10,7 @@ trap 'rm -rf "$tmp"' EXIT
 
 mkdir -p "$tmp/repo"
 cp "$REPO/install.sh" "$tmp/repo/"
-cp -R "$REPO/zsh" "$REPO/git" "$REPO/kitty" "$REPO/gitui" "$REPO/nvim" "$REPO/bin" "$tmp/repo/"
+cp -R "$REPO/zsh" "$REPO/git" "$REPO/kitty" "$REPO/gitui" "$REPO/nvim" "$REPO/bin" "$REPO/claude" "$tmp/repo/"
 rm -f "$tmp/repo/zsh/local.zsh"
 
 home="$tmp/home"
@@ -20,18 +20,18 @@ menu() {
   local answers="$1"; shift
   print -rn -- "$answers" | env -i HOME="$home" DOTFILES_OS=darwin PATH="/usr/bin:/bin:/usr/sbin:/sbin" bash "$tmp/repo/install.sh" "$@"
 }
-untouched() { [[ ! -L $home/.zshrc && ! -e $home/.config && ! -e $home/.local && ! -e $tmp/repo/zsh/local.zsh && -z $(print -l $home/.dotfiles-backup-*(N)) ]]; }
+untouched() { [[ ! -L $home/.zshrc && ! -e $home/.config && ! -e $home/.local && ! -e $home/.claude && ! -e $tmp/repo/zsh/local.zsh && -z $(print -l $home/.dotfiles-backup-*(N)) ]]; }
 
 # --- the menu lists every component, all selected by default ---
 out=$(menu $'q\n' --menu 2>&1); rc=$?
 (( rc == 0 )) && pass "quit exits 0" || fail "quit exits 0" "rc=$rc $out"
 miss=()
-for c in zsh kitty gitui nvim git bin; do [[ $out == *"[x] $c"* ]] || miss+=($c); done
+for c in zsh kitty gitui nvim git bin claude; do [[ $out == *"[x] $c"* ]] || miss+=($c); done
 (( ${#miss} == 0 )) && pass "menu lists every component selected" || fail "menu lists every component selected" "missing: ${miss[*]} $out"
 [[ $out == *"cancelled: nothing changed"* ]] && untouched && pass "quit changes nothing" || fail "quit changes nothing" "$out"
 
 # --- toggling and preview mode print the equivalent command and run it ---
-out=$(menu $'2\n3\n5\n6\nm\nc\ny\n' --menu 2>&1); rc=$?
+out=$(menu $'2\n3\n5\n6\n7\nm\nc\ny\n' --menu 2>&1); rc=$?
 (( rc == 0 )) && pass "menu preview exits 0" || fail "menu preview exits 0" "rc=$rc $out"
 [[ $out == *"./install.sh --only zsh,nvim --dry-run"* ]] && pass "menu prints the equivalent command" || fail "menu prints the equivalent command" "$out"
 [[ $out == *"would: link $home/.zshrc"* && $out == *"would: link $home/.config/nvim"* && $out != *"$home/.config/kitty"* ]] \
@@ -49,7 +49,7 @@ out=$(menu '' --menu 2>&1); rc=$?
   && pass "end of input cancels" || fail "end of input cancels" "rc=$rc $out"
 
 # --- an empty selection cannot continue ---
-out=$(menu $'1\n2\n3\n4\n5\n6\nc\nq\n' --menu 2>&1); rc=$?
+out=$(menu $'1\n2\n3\n4\n5\n6\n7\nc\nq\n' --menu 2>&1); rc=$?
 (( rc == 0 )) && [[ $out == *"select at least one component"* ]] && untouched \
   && pass "empty selection is refused" || fail "empty selection is refused" "rc=$rc $out"
 
@@ -63,12 +63,12 @@ out=$(menu $'t\nm\nc\ny\n' --menu 2>&1); rc=$?
   && pass "tools toggle adds --with-tools" || fail "tools toggle adds --with-tools" "rc=$rc $out"
 
 # --- confirmed install of nvim alone ---
-out=$(menu $'1\n2\n3\n5\n6\nc\ny\n' --menu 2>&1); rc=$?
+out=$(menu $'1\n2\n3\n5\n6\n7\nc\ny\n' --menu 2>&1); rc=$?
 (( rc == 0 )) && [[ $out == *"./install.sh --only nvim"* ]] && pass "menu install prints --only nvim" || fail "menu install prints --only nvim" "rc=$rc $out"
 [[ -L $home/.config/nvim && ! -L $home/.zshrc && ! -e $home/.local ]] && pass "menu install links nvim alone" || fail "menu install links nvim alone"
 
 # --- uninstall mode ---
-out=$(menu $'1\n2\n3\n5\n6\nm\nm\nt\nc\ny\n' --menu 2>&1); rc=$?
+out=$(menu $'1\n2\n3\n5\n6\n7\nm\nm\nt\nc\ny\n' --menu 2>&1); rc=$?
 (( rc == 0 )) && [[ $out == *"./install.sh --only nvim --uninstall"* && $out != *"--with-tools"* ]] \
   && pass "uninstall mode prints --uninstall without --with-tools" || fail "uninstall mode prints --uninstall without --with-tools" "rc=$rc $out"
 [[ ! -e $home/.config/nvim ]] && pass "menu uninstall removes the nvim link" || fail "menu uninstall removes the nvim link"
