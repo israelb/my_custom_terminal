@@ -28,3 +28,15 @@ fi
 [[ -n $_editor ]] && export EDITOR=$_editor
 unset _ed _editor
 export VISUAL="$EDITOR"
+
+# Claude Code mods kept in this repo (claude/mods/*): every claude loads them, also one that
+# kitty's launch/kitty-run starts without an interactive shell, which is why this is here and
+# not in env.zsh. The repo is found from this file's own resolved path (the ~/.zshenv symlink),
+# never from the current directory. Folders set elsewhere are kept; a nested zsh adds nothing.
+() {
+  local dir dirs=(${(s.:.)CLAUDE_CODE_PLUGIN_DIRS})
+  for dir in ${${(%):-%x}:A:h:h}/claude/mods/*(N/); do
+    (( ${dirs[(Ie)$dir]} )) || dirs+=("$dir")
+  done
+  (( $#dirs )) && export CLAUDE_CODE_PLUGIN_DIRS=${(j.:.)dirs}
+}

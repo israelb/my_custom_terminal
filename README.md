@@ -30,6 +30,7 @@ kitty/              Kitty config, theme, startup session (linked to ~/.config/ki
 git/gitconfig       delta pager settings, included from ~/.gitconfig
 nvim/               Neovim config: LazyVim starter plus extras (linked to ~/.config/nvim)
 claude/themes/      Claude Code color themes (linked file by file into ~/.claude/themes)
+claude/mods/        Claude Code mods, loaded through CLAUDE_CODE_PLUGIN_DIRS (set in zshenv)
 docs/               Spanish help guides for gitui, Neovim/LazyVim and Windows (WSL2)
 windows-terminal/   Windows Terminal fragment (Catppuccin Mocha) and .wslconfig example
 iterm2/             how to move iTerm2 settings + a default profile as JSON
@@ -72,6 +73,15 @@ colors as `kitty/theme.conf`. After installing, pick **Catppuccin Mocha** in Cla
 with `/theme`. The format and color tokens are documented in
 [Create a custom theme](https://code.claude.com/docs/en/terminal-config.md);
 `tests/claude.zsh` rejects unknown tokens, which Claude Code would ignore silently.
+
+Claude Code mods: each folder in `claude/mods/` is a mod (TypeScript hooks that change
+how Claude Code behaves). `zsh/zshenv` (read by every zsh, including the non-interactive ones kitty launches) adds every one of them to
+`CLAUDE_CODE_PLUGIN_DIRS`, so every `claude` started from a new shell loads them, and an
+edit reloads at the end of the turn. `blast-radius` (a pinned copy of Anthropic's sample, with a
+fix and tests, see its README) holds risky Bash commands (`rm -r`/`-f`, `git reset --hard`,
+`git clean`, force push, migrations), shows what they would change, and runs them only after
+you press Proceed. Check a mod with
+`claude plugin validate claude/mods/<mod>` and `claude plugin test claude/mods/<mod>`.
 
 `install.sh` is idempotent. Existing files that are not already our symlinks
 are moved to `~/.dotfiles-backup-<timestamp>/` first. The repo can live

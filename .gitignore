@@ -1,2 +1,5 @@
 zsh/local.zsh
 .DS_Store
+
+# Types Claude Code writes when it loads a mod; they follow the installed version.
+claude/mods/*/.claude-plugin/types/
