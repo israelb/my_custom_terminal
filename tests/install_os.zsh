@@ -27,7 +27,7 @@ run_os() {  # run_os <os> <args...> ; fresh empty HOME each time
 out=$(run_os darwin --dry-run --with-tools); rc=$?
 (( rc == 0 )) && pass "darwin dry-run exits 0" || fail "darwin dry-run exits 0" "rc=$rc"
 darwin_expected=(
-  "would: brew install fzf" "would: brew install zoxide" "would: brew install eza"
+  "would: brew install fzf" "would: brew install zoxide" "would: brew install eza" "would: brew install bat"
   "would: brew install powerlevel10k" "would: brew install gitui" "would: brew install git-delta"
   "would: brew install neovim" "would: brew install fd" "would: brew install ripgrep"
   "would: brew install tree-sitter-cli" "would: brew install --cask kitty"
@@ -42,7 +42,7 @@ miss=(); for l in $darwin_expected; do [[ $out == *"$l"* ]] || miss+=($l); done
 out=$(run_os wsl --dry-run --with-tools); rc=$?
 (( rc == 0 )) && pass "wsl dry-run exits 0" || fail "wsl dry-run exits 0" "rc=$rc $out"
 [[ $out != *brew* ]] && pass "wsl dry-run never mentions brew" || fail "wsl dry-run never mentions brew" "$out"
-for p in zsh git curl unzip build-essential fzf zoxide ripgrep fd-find neovim; do
+for p in zsh git curl unzip build-essential fzf zoxide bat ripgrep fd-find neovim; do
   [[ $out == *"would: sudo apt-get install -y"*$p* ]] && pass "wsl dry-run plans apt package $p" || fail "wsl dry-run plans apt package $p"
 done
 [[ $out == *"would: git clone --depth=1 https://github.com/romkatv/powerlevel10k.git $tmp/home/powerlevel10k"* ]] \

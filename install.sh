@@ -4,7 +4,7 @@
 #   ./install.sh                 menu on a terminal; otherwise link zshenv/zprofile/zshrc, ~/.config/kitty, ~/.config/gitui, ~/.config/nvim and bin/* into ~/.local/bin, add the git include,
 #                                and link the Claude Code theme(s) into ~/.claude/themes
 #   ./install.sh --dry-run       print what would happen, change nothing
-#   ./install.sh --with-tools    also brew install fzf zoxide eza powerlevel10k gitui git-delta neovim fd ripgrep tree-sitter-cli,
+#   ./install.sh --with-tools    also brew install fzf zoxide eza bat powerlevel10k gitui git-delta neovim fd ripgrep tree-sitter-cli,
 #                                the kitty cask and MesloLGS NF fonts, then sync the Neovim plugins headless
 #   ./install.sh --uninstall     remove the links/include and restore the newest backups
 #   ./install.sh --only zsh,nvim act only on these components, with any mode above; valid names:
@@ -30,9 +30,9 @@ BIN_SCRIPTS=(kitty-run claude-sessions)
 # Claude Code custom themes (claude/themes/*.json), linked file by file into ~/.claude/themes
 # so themes from other sources stay; pick one in Claude Code with /theme.
 CLAUDE_THEMES=(catppuccin-mocha.json)
-# fd/ripgrep: LazyVim file and text search; tree-sitter-cli: compiles Treesitter parsers
+# bat: colored cat and man pages (zsh/aliases.zsh); fd/ripgrep: LazyVim file and text search; tree-sitter-cli: compiles Treesitter parsers
 # (nvim-treesitter main branch requires it, https://github.com/nvim-treesitter/nvim-treesitter).
-BREW_FORMULAE=(fzf zoxide eza powerlevel10k gitui git-delta neovim fd ripgrep tree-sitter-cli)
+BREW_FORMULAE=(fzf zoxide eza bat powerlevel10k gitui git-delta neovim fd ripgrep tree-sitter-cli)
 BREW_CASKS=(kitty)
 GITCONFIG_INCLUDE="$DOTFILES_DIR/git/gitconfig"
 # Fonts recommended by the Powerlevel10k README ("Manual font installation"),
@@ -40,8 +40,9 @@ GITCONFIG_INCLUDE="$DOTFILES_DIR/git/gitconfig"
 FONT_BASE_URL="https://github.com/romkatv/powerlevel10k-media/raw/master"
 FONT_FILES=("MesloLGS NF Regular.ttf" "MesloLGS NF Bold.ttf" "MesloLGS NF Italic.ttf" "MesloLGS NF Bold Italic.ttf")
 
-# apt packages for --with-tools on Linux/WSL (fd-find is exposed as `fd`, see link_fd).
-APT_PACKAGES=(zsh git curl unzip build-essential fzf zoxide ripgrep fd-find neovim fontconfig)
+# apt packages for --with-tools on Linux/WSL (fd-find is exposed as `fd`, see link_fd;
+# bat installs as `batcat`, which zsh/aliases.zsh uses directly).
+APT_PACKAGES=(zsh git curl unzip build-essential fzf zoxide bat ripgrep fd-find neovim fontconfig)
 P10K_DIR="$HOME/powerlevel10k"
 
 # darwin, wsl or linux. DOTFILES_OS overrides detection so tests never depend on the host.

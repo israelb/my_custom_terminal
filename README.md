@@ -54,7 +54,7 @@ cd ~/src/my_custom_terminal
 ./install.sh --dry-run        # preview, changes nothing
 ./install.sh                  # on a terminal: menu to pick components, mode and tools
 ./install.sh --only zsh,nvim  # link only these components (zsh kitty gitui nvim git bin claude)
-./install.sh --with-tools     # optional: brew install fzf zoxide eza powerlevel10k gitui git-delta neovim
+./install.sh --with-tools     # optional: brew install fzf zoxide eza bat powerlevel10k gitui git-delta neovim
                               # fd ripgrep tree-sitter-cli, the kitty cask and MesloLGS NF fonts,
                               # then a headless Neovim plugin sync
 exec zsh
@@ -89,8 +89,10 @@ anywhere: `zshrc` resolves its own real path through the symlink.
 
 `--with-tools` installs the packages and fonts. Powerlevel10k is wired up by
 the config (see [Prompt (Powerlevel10k)](#prompt-powerlevel10k)); nothing in the
-config activates fzf, zoxide or eza yet, so add their `eval`/`init` lines to
-`zsh/tools.zsh` when you want them.
+config activates fzf's key bindings or zoxide yet, so add their `eval`/`init` lines to
+`zsh/tools.zsh` when you want them. eza and bat are used when installed: `ls`,
+`ll` and `lt` run eza with icons, `cat` and `man` are colored by bat, and fzf uses
+the Catppuccin Mocha colors of the Kitty theme (`zsh/aliases.zsh`, `zsh/env.zsh`).
 
 ### For AI agents
 
