@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Install the zsh dotfiles by symlinking them into $HOME.
 #
-#   ./install.sh                 menu on a terminal; otherwise link zshenv/zprofile/zshrc, ~/.config/kitty, ~/.config/gitui, ~/.config/nvim and bin/* into ~/.local/bin, add the git include
+#   ./install.sh                 menu on a terminal; otherwise link zshenv/zprofile/zshrc, ~/.config/kitty, ~/.config/gitui, ~/.config/nvim and bin/* into ~/.local/bin, add the git include,
+#                                and link the Claude Code theme(s) into ~/.claude/themes
 #   ./install.sh --dry-run       print what would happen, change nothing
 #   ./install.sh --with-tools    also brew install fzf zoxide eza powerlevel10k gitui git-delta neovim fd ripgrep tree-sitter-cli,
 #                                the kitty cask and MesloLGS NF fonts, then sync the Neovim plugins headless
 #   ./install.sh --uninstall     remove the links/include and restore the newest backups
 #   ./install.sh --only zsh,nvim act only on these components, with any mode above; valid names:
-#                                zsh kitty gitui nvim git bin (default: all of them)
+#                                zsh kitty gitui nvim git bin claude (default: all of them)
 #   ./install.sh --menu          choose components, mode and tools interactively; with no arguments
 #                                on a terminal the menu opens by itself (never without a terminal)
 #
@@ -26,6 +27,9 @@ BACKUP_GLOB_PREFIX="$HOME/.dotfiles-backup-"
 LINKS=("zshenv:.zshenv" "zprofile:.zprofile" "zshrc:.zshrc")
 # repo bin/ scripts linked into ~/.local/bin (Kitty launches them by bare name)
 BIN_SCRIPTS=(kitty-run claude-sessions)
+# Claude Code custom themes (claude/themes/*.json), linked file by file into ~/.claude/themes
+# so themes from other sources stay; pick one in Claude Code with /theme.
+CLAUDE_THEMES=(catppuccin-mocha.json)
 # fd/ripgrep: LazyVim file and text search; tree-sitter-cli: compiles Treesitter parsers
 # (nvim-treesitter main branch requires it, https://github.com/nvim-treesitter/nvim-treesitter).
 BREW_FORMULAE=(fzf zoxide eza powerlevel10k gitui git-delta neovim fd ripgrep tree-sitter-cli)
@@ -63,10 +67,11 @@ UNINSTALL=0
 BACKUP_DIR=""
 
 # Components, in install order. zsh: ~/.zshenv ~/.zprofile ~/.zshrc and zsh/local.zsh;
-# kitty, gitui, nvim: their ~/.config dirs; git: the ~/.gitconfig include; bin: ~/.local/bin scripts.
-COMPONENTS=(zsh kitty gitui nvim git bin)
+# kitty, gitui, nvim: their ~/.config dirs; git: the ~/.gitconfig include; bin: ~/.local/bin scripts;
+# claude: Claude Code themes in ~/.claude/themes.
+COMPONENTS=(zsh kitty gitui nvim git bin claude)
 # Comma-separated selection; every component unless --only narrows it.
-ONLY="zsh,kitty,gitui,nvim,git,bin"
+ONLY="zsh,kitty,gitui,nvim,git,bin,claude"
 
 # selected <component>: true when the component is part of this run.
 selected() { [[ ",$ONLY," == *",$1,"* ]]; }
@@ -107,7 +112,7 @@ component_label() {
 # The non-interactive command equivalent to the current selection.
 equivalent_command() {
   local cmd="./install.sh"
-  [[ $ONLY == "zsh,kitty,gitui,nvim,git,bin" ]] || cmd="$cmd --only $ONLY"
+  [[ $ONLY == "zsh,kitty,gitui,nvim,git,bin,claude" ]] || cmd="$cmd --only $ONLY"
   ((DRY_RUN)) && cmd="$cmd --dry-run"
   ((UNINSTALL)) && cmd="$cmd --uninstall"
   ((WITH_TOOLS && !UNINSTALL)) && cmd="$cmd --with-tools"
@@ -492,6 +497,9 @@ main() {
     if selected bin; then
       for pair in "${BIN_SCRIPTS[@]}"; do uninstall_dir "bin/$pair" ".local/bin/$pair"; done
     fi
+    if selected claude; then
+      for pair in "${CLAUDE_THEMES[@]}"; do uninstall_dir "claude/themes/$pair" ".claude/themes/$pair"; done
+    fi
     if selected git; then remove_git_include; fi
     exit 0
   fi
@@ -514,6 +522,9 @@ main() {
   if selected nvim; then link_dir nvim .config/nvim; fi
   if selected bin; then
     for pair in "${BIN_SCRIPTS[@]}"; do link_dir "bin/$pair" ".local/bin/$pair"; done
+  fi
+  if selected claude; then
+    for pair in "${CLAUDE_THEMES[@]}"; do link_dir "claude/themes/$pair" ".claude/themes/$pair"; done
   fi
   if selected git; then add_git_include; fi
   if selected zsh; then create_local; fi
