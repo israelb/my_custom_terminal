@@ -83,6 +83,16 @@ fix and tests, see its README) holds risky Bash commands (`rm -r`/`-f`, `git res
 you press Proceed. Check a mod with
 `claude plugin validate claude/mods/<mod>` and `claude plugin test claude/mods/<mod>`.
 
+Third-party Claude Code plugins: `./install.sh --with-tools` (with the `claude` component)
+installs the ones listed in `CLAUDE_PLUGINS` in `install.sh`, each pinned to the commit whose
+source was read before adding it, through `claude plugin marketplace add <owner/repo#commit>`:
+[filetree](https://github.com/data-goblin/claude-code-filetree) (a file tree pane; installed with
+`work=off`, so it never moves the session to another repo on its own) and
+[image-view](https://github.com/jarrodwatts/claude-image-view) (thumbnails of pasted images
+above the prompt, drawn with kitty's graphics protocol). A plugin already installed is left as
+it is, and without `claude` on PATH the step is skipped. To move one to a newer commit, read
+that commit's source first, then change its line.
+
 `install.sh` is idempotent. Existing files that are not already our symlinks
 are moved to `~/.dotfiles-backup-<timestamp>/` first. The repo can live
 anywhere: `zshrc` resolves its own real path through the symlink.
