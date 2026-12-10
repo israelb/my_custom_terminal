@@ -5,7 +5,8 @@
 #                                and link the Claude Code theme(s) into ~/.claude/themes
 #   ./install.sh --dry-run       print what would happen, change nothing
 #   ./install.sh --with-tools    also brew install fzf zoxide eza bat powerlevel10k gitui git-delta neovim fd ripgrep tree-sitter-cli,
-#                                the kitty cask and MesloLGS NF fonts, then sync the Neovim plugins headless
+#                                the kitty cask and MesloLGS NF fonts, then sync the Neovim plugins headless; with the
+#                                claude component, also install the reviewed Claude Code plugins (CLAUDE_PLUGINS)
 #   ./install.sh --uninstall     remove the links/include and restore the newest backups
 #   ./install.sh --only zsh,nvim act only on these components, with any mode above; valid names:
 #                                zsh kitty gitui nvim git bin claude (default: all of them)
@@ -30,6 +31,13 @@ BIN_SCRIPTS=(kitty-run claude-sessions)
 # Claude Code custom themes (claude/themes/*.json), linked file by file into ~/.claude/themes
 # so themes from other sources stay; pick one in Claude Code with /theme.
 CLAUDE_THEMES=(catppuccin-mocha.json)
+# Third-party Claude Code plugins installed by --with-tools: "<plugin@marketplace> <owner/repo#commit> [key=value...]".
+# Each is pinned to the commit whose source was read before adding it here; to move one, read
+# the new commit's source first. filetree's work=off keeps it from moving the session to other repos.
+CLAUDE_PLUGINS=(
+  "filetree@claude-code-filetree data-goblin/claude-code-filetree#db2d757d6c4d4dc4c6c1140d3a7e61bf8af0ed75 work=off"
+  "image-view@claude-image-view jarrodwatts/claude-image-view#370b8e7bc0708bebe9762e63534f7ca18bc3e802"
+)
 # bat: colored cat and man pages (zsh/aliases.zsh); fd/ripgrep: LazyVim file and text search; tree-sitter-cli: compiles Treesitter parsers
 # (nvim-treesitter main branch requires it, https://github.com/nvim-treesitter/nvim-treesitter).
 BREW_FORMULAE=(fzf zoxide eza bat powerlevel10k gitui git-delta neovim fd ripgrep tree-sitter-cli)
@@ -204,7 +212,8 @@ run_menu() {
 }
 
 usage() {
-  sed -n '2,19p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  # The whole comment header after the shebang, so a new line there is never cut off.
+  awk 'NR == 1 { next } /^#/ { sub(/^# ?/, ""); print; next } { exit }' "${BASH_SOURCE[0]}"
 }
 
 log() { printf '%s\n' "$*"; }
@@ -286,6 +295,37 @@ create_local() {
     act "create zsh/local.zsh from zsh/local.zsh.example"
     ((DRY_RUN)) || cp "$DOTFILES_DIR/zsh/local.zsh.example" "$local_file"
   fi
+}
+
+# Claude Code plugins from CLAUDE_PLUGINS: add each pinned marketplace, then install with its
+# options. One already installed is left as it is; a failure warns and the run goes on.
+install_claude_plugins() {
+  local entry id source rest installed="" kv
+  local -a options args
+  if ! ((DRY_RUN)); then
+    if ! command -v claude >/dev/null 2>&1; then
+      log "note: claude not on PATH; skipping the Claude Code plugins"
+      return
+    fi
+    installed="$(claude plugin list 2>/dev/null || true)"
+  fi
+  for entry in "${CLAUDE_PLUGINS[@]}"; do
+    read -r id source rest <<<"$entry"
+    read -r -a options <<<"$rest"
+    if [[ $installed == *"$id"* ]]; then
+      log "ok: $id already installed"
+      continue
+    fi
+    args=(plugin install "$id")
+    # ${a[@]+...}: bash 3.2 (macOS) with set -u treats an empty array as unbound.
+    for kv in ${options[@]+"${options[@]}"}; do args+=(--config "$kv"); done
+    act "claude plugin marketplace add $source"
+    act "claude ${args[*]}"
+    ((DRY_RUN)) && continue
+    if ! claude plugin marketplace add "$source" || ! claude "${args[@]}"; then
+      log "warning: could not install $id; run the two commands above by hand" >&2
+    fi
+  done
 }
 
 install_tools() {
@@ -529,6 +569,7 @@ main() {
   fi
   if selected git; then add_git_include; fi
   if selected zsh; then create_local; fi
+  if ((WITH_TOOLS)) && selected claude; then install_claude_plugins; fi
   ((WITH_TOOLS)) && install_tools
 
   if ((DRY_RUN)); then log "dry run complete: nothing was changed"; else log "done: open a new terminal or run: exec zsh"; fi
